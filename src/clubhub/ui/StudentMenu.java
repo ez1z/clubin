@@ -333,7 +333,7 @@ public class StudentMenu {
             String haystack = (c.getName() + " " + c.getCategory() + " " + c.getDescription()).toLowerCase();
             int score = 0;
             for (int w = 0; w < words.length; w++) {
-                if (words[w].length() >= 3 && haystack.contains(words[w])) {
+                if (words[w].length() >= 3 && !isStopWord(words[w]) && haystack.contains(words[w])) {
                     score += 5;
                 }
             }
@@ -369,5 +369,19 @@ public class StudentMenu {
                     .append(top2.getAvailableSlots()).append(" open slots).");
         }
         return sb.toString();
+    }
+
+    /** Filters common filler words so offline keyword scoring stays accurate. */
+    private static boolean isStopWord(String word) {
+        String[] ignored = {
+            "and", "the", "for", "with", "into", "from", "that", "this",
+            "have", "like", "love", "enjoy", "want", "some", "more", "club", "clubs"
+        };
+        for (int i = 0; i < ignored.length; i++) {
+            if (ignored[i].equals(word)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

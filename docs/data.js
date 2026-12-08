@@ -208,9 +208,17 @@ window.ClubHubData = (() => {
     return prefix + String(max + 1).padStart(padLen, '0');
   }
 
+  const STOP_WORDS = new Set([
+    'and', 'the', 'for', 'with', 'into', 'from', 'that', 'this', 'have',
+    'like', 'love', 'enjoy', 'want', 'some', 'more', 'about', 'club', 'clubs'
+  ]);
+
   /** Keyword-scored local recommendation matching Java StudentMenu.offlineClubRecommendation */
   function recommendClubs(store, memberId, interestText) {
-    const words = interestText.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
+    const words = interestText
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
     const joinedSet = new Set(
       store.memberships.filter((m) => m.memberId === memberId).map((m) => m.clubId)
     );

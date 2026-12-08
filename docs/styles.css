@@ -371,6 +371,7 @@ button:disabled {
 .btn-sm {
   padding: 7px 11px;
   font-size: 0.78rem;
+  white-space: nowrap;
 }
 
 button:focus-visible,
@@ -390,6 +391,7 @@ textarea:focus-visible {
   border-radius: var(--radius-md);
   padding: 24px;
   box-shadow: var(--shadow-soft);
+  min-width: 0;
 }
 
 .surface-card + .surface-card {
@@ -675,6 +677,12 @@ textarea {
   grid-template-columns: 1.45fr 0.95fr;
   gap: 28px;
   align-items: start;
+}
+
+.overview-grid > *,
+.pass-grid > *,
+.split-two > * {
+  min-width: 0;
 }
 
 .quick-actions {
@@ -1193,6 +1201,10 @@ th {
   background: var(--surface-tint);
 }
 
+td.mono {
+  white-space: nowrap;
+}
+
 tbody tr:hover {
   background: var(--surface-tint);
 }
@@ -1364,8 +1376,18 @@ tbody tr:hover {
     padding-right: 16px;
   }
 
-  .brand-edition {
+  .brand-edition,
+  .user-chip {
     display: none;
+  }
+
+  .masthead-inner {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .kpi-strip {
+    grid-template-columns: 1fr;
   }
 
   .quick-actions {
