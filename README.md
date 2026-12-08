@@ -61,6 +61,7 @@ java -cp build clubhub.app.ClubHubApp
 | Student | `student` | `1234` | Nurul Izzah (`M001`) — 165 pts, Gold tier |
 | Student | `aisyah` | `2345` | Aisyah Rahman (`M002`) — expiring within 30 days |
 | Student | `weijian` | `3456` | Lim Wei Jian (`M003`) — 35 pts, Bronze tier |
+| Student | `arjun` | `5678` | Arjun Nair (`M004`) — expired membership |
 | Admin | `admin` | `4321` | Full Operations Desk, Check-in, Reports & AI Insights |
 
 ---

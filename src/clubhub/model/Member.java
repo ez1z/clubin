@@ -1,5 +1,8 @@
 package clubhub.model;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+
 /**
  * A student member profile storing contact details, accumulated loyalty
  * points, tier status (Bronze / Silver / Gold), and membership expiry date.
@@ -35,6 +38,17 @@ public class Member implements FileRecord {
     /** Returns true when the membership expiry date is strictly before today. */
     public boolean isExpired(String today) {
         return expiry.compareTo(today) < 0;
+    }
+
+    /** Returns EXPIRED, EXPIRING SOON (within cutoff), or ACTIVE. */
+    public String getStatus(String today, String cutoff) {
+        if (isExpired(today)) {
+            return "EXPIRED";
+        }
+        if (expiry.compareTo(cutoff) <= 0) {
+            return "EXPIRING SOON";
+        }
+        return "ACTIVE";
     }
 
     /** Computes the loyalty tier based on accumulated points. */
@@ -119,14 +133,17 @@ public class Member implements FileRecord {
             return null;
         }
         try {
-            return new Member(
-                    parts[0].trim(),
-                    parts[1].trim(),
-                    parts[2].trim(),
-                    Integer.parseInt(parts[3].trim()),
-                    parts[4].trim()
-            );
-        } catch (NumberFormatException e) {
+            String id = parts[0].trim();
+            String name = parts[1].trim();
+            String email = parts[2].trim();
+            int points = Integer.parseInt(parts[3].trim());
+            String expiry = parts[4].trim();
+            if (id.isEmpty() || name.isEmpty() || email.isEmpty() || points < 0) {
+                return null;
+            }
+            LocalDate.parse(expiry);
+            return new Member(id, name, email, points, expiry);
+        } catch (NumberFormatException | DateTimeParseException e) {
             return null;
         }
     }

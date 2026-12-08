@@ -18,7 +18,7 @@ import clubhub.model.User;
  * All searching, filtering, inserting, and deleting operations use explicit loops.
  */
 public class DataStore {
-    private static final int MAX_USERS = 100;
+    private static final int MAX_USERS = 300;
     private static final int MAX_CLUBS = 100;
     private static final int MAX_MEMBERS = 250;
     private static final int MAX_EVENTS = 250;
@@ -31,12 +31,15 @@ public class DataStore {
 
     private final Club[] clubs = new Club[MAX_CLUBS];
     private int clubCount = 0;
+    private int maxClubSeq = 0;
 
     private final Member[] members = new Member[MAX_MEMBERS];
     private int memberCount = 0;
+    private int maxMemberSeq = 0;
 
     private final Event[] events = new Event[MAX_EVENTS];
     private int eventCount = 0;
+    private int maxEventSeq = 0;
 
     private final Membership[] memberships = new Membership[MAX_MEMBERSHIPS];
     private int membershipCount = 0;
@@ -59,6 +62,7 @@ public class DataStore {
         addUser(new Student("student", "1234", "M001"));
         addUser(new Student("aisyah", "2345", "M002"));
         addUser(new Student("weijian", "3456", "M003"));
+        addUser(new Student("arjun", "5678", "M004"));
         addUser(new Admin("admin", "4321", "-"));
 
         addMember(new Member("M001", "Nurul Izzah", "izzah@siswa.um.edu.my", 165, "2027-12-31"));
@@ -69,7 +73,7 @@ public class DataStore {
         addClub(new Club("01", "UM Chess Society", "Strategy",
                 "Weekly classical and blitz matches, tactical study circles, and inter-varsity leagues.", 2, 80));
         addClub(new Club("02", "Computer Science Society", "Technology",
-                "Student-run software guild hosting hackathons, open-source sprints, and systems workshops.", 3, 120));
+                "Student-run coding and software guild hosting hackathons, AI & open-source sprints, and systems workshops.", 3, 120));
         addClub(new Club("03", "Varsity Athletics Collective", "Athletics",
                 "Track sessions, weekend trail runs around Varsity Lake, and inter-college tournaments.", 2, 150));
         addClub(new Club("04", "Visual Arts & Print Studio", "Arts",
@@ -79,15 +83,17 @@ public class DataStore {
         addClub(new Club("06", "Green Campus Initiative", "Sustainability",
                 "Zero-waste drives, urban composting, and SDG community outreach across Klang Valley.", 1, 90));
 
-        addEvent(new Event("E01", "01", "Malaya Rapid Chess Open", "2026-12-14",
+        addEvent(new Event("E01", "01", "Malaya Rapid Chess Open", "2026-12-06",
                 "Dewan Kuliah 1, FSKTM", 40, 2, 15));
-        addEvent(new Event("E02", "02", "Winter Campus Hackathon", "2026-12-18",
+        addEvent(new Event("E02", "02", "Git & Open-Source Sprint", "2026-12-07",
+                "MM2 Lab, FSKTM", 60, 2, 20));
+        addEvent(new Event("E03", "02", "Winter Campus Hackathon", "2026-12-18",
                 "MM1 Lab, FSKTM", 80, 3, 30));
-        addEvent(new Event("E03", "03", "Varsity Lake Sunrise 5K", "2026-12-21",
+        addEvent(new Event("E04", "03", "Varsity Lake Sunrise 5K", "2026-12-21",
                 "Varsity Lake Pavilion", 100, 1, 15));
-        addEvent(new Event("E04", "04", "Student Zine & Print Fair", "2026-12-26",
+        addEvent(new Event("E05", "04", "Student Zine & Print Fair", "2026-12-26",
                 "Kompleks Perdana Siswa", 35, 1, 10));
-        addEvent(new Event("E05", "06", "Zero-Waste Campus Audit", "2026-12-29",
+        addEvent(new Event("E06", "06", "Zero-Waste Campus Audit", "2026-12-29",
                 "DTC Courtyard", 50, 1, 20));
 
         addMembership(new Membership("M001", "01"));
@@ -102,13 +108,15 @@ public class DataStore {
         addMembership(new Membership("M004", "03"));
 
         addRegistration(new Registration("M001", "E01"));
-        addRegistration(new Registration("M004", "E01"));
-        addRegistration(new Registration("M001", "E02"));
+        addRegistration(new Registration("M003", "E01"));
         addRegistration(new Registration("M002", "E02"));
-        addRegistration(new Registration("M003", "E02"));
+        addRegistration(new Registration("M001", "E02"));
+        addRegistration(new Registration("M001", "E03"));
+        addRegistration(new Registration("M002", "E03"));
         addRegistration(new Registration("M003", "E03"));
-        addRegistration(new Registration("M002", "E04"));
-        addRegistration(new Registration("M001", "E05"));
+        addRegistration(new Registration("M003", "E04"));
+        addRegistration(new Registration("M002", "E05"));
+        addRegistration(new Registration("M001", "E06"));
 
         addAttendance(new Attendance("M001", "E01", "2026-12-06"));
         addAttendance(new Attendance("M002", "E02", "2026-12-07"));
@@ -139,6 +147,10 @@ public class DataStore {
             }
         }
         return null;
+    }
+
+    public boolean canAddUser() {
+        return userCount < users.length;
     }
 
     public boolean addUser(User user) {
@@ -200,6 +212,14 @@ public class DataStore {
         }
         clubs[clubCount] = club;
         clubCount++;
+        try {
+            int num = Integer.parseInt(club.getId());
+            if (num > maxClubSeq) {
+                maxClubSeq = num;
+            }
+        } catch (NumberFormatException ignored) {
+            // ignore non-numeric legacy IDs
+        }
         return true;
     }
 
@@ -241,18 +261,8 @@ public class DataStore {
     }
 
     public String nextClubId() {
-        int max = 0;
-        for (int i = 0; i < clubCount; i++) {
-            try {
-                int num = Integer.parseInt(clubs[i].getId());
-                if (num > max) {
-                    max = num;
-                }
-            } catch (NumberFormatException ignored) {
-                // ignore non-numeric legacy IDs
-            }
-        }
-        return String.format("%02d", max + 1);
+        maxClubSeq++;
+        return String.format("%02d", maxClubSeq);
     }
 
     // ---------- Members ----------
@@ -272,6 +282,15 @@ public class DataStore {
     public Member findMember(String id) {
         for (int i = 0; i < memberCount; i++) {
             if (members[i].getId().equalsIgnoreCase(id)) {
+                return members[i];
+            }
+        }
+        return null;
+    }
+
+    public Member findMemberByEmail(String email) {
+        for (int i = 0; i < memberCount; i++) {
+            if (members[i].getEmail().equalsIgnoreCase(email)) {
                 return members[i];
             }
         }
@@ -301,12 +320,27 @@ public class DataStore {
         return result;
     }
 
+    public boolean canAddMember() {
+        return memberCount < members.length;
+    }
+
     public boolean addMember(Member member) {
         if (memberCount >= members.length) {
             return false;
         }
         members[memberCount] = member;
         memberCount++;
+        String id = member.getId();
+        if (id.startsWith("M") && id.length() > 1) {
+            try {
+                int num = Integer.parseInt(id.substring(1));
+                if (num > maxMemberSeq) {
+                    maxMemberSeq = num;
+                }
+            } catch (NumberFormatException ignored) {
+                // ignore non-numeric suffix
+            }
+        }
         return true;
     }
 
@@ -322,21 +356,8 @@ public class DataStore {
     }
 
     public String nextMemberId() {
-        int max = 0;
-        for (int i = 0; i < memberCount; i++) {
-            String id = members[i].getId();
-            if (id.startsWith("M") && id.length() > 1) {
-                try {
-                    int num = Integer.parseInt(id.substring(1));
-                    if (num > max) {
-                        max = num;
-                    }
-                } catch (NumberFormatException ignored) {
-                    // ignore non-numeric suffix
-                }
-            }
-        }
-        return String.format("M%03d", max + 1);
+        maxMemberSeq++;
+        return String.format("M%03d", maxMemberSeq);
     }
 
     // ---------- Events ----------
@@ -386,6 +407,17 @@ public class DataStore {
         }
         events[eventCount] = event;
         eventCount++;
+        String id = event.getId();
+        if (id.startsWith("E") && id.length() > 1) {
+            try {
+                int num = Integer.parseInt(id.substring(1));
+                if (num > maxEventSeq) {
+                    maxEventSeq = num;
+                }
+            } catch (NumberFormatException ignored) {
+                // ignore non-numeric suffix
+            }
+        }
         return true;
     }
 
@@ -401,21 +433,8 @@ public class DataStore {
     }
 
     public String nextEventId() {
-        int max = 0;
-        for (int i = 0; i < eventCount; i++) {
-            String id = events[i].getId();
-            if (id.startsWith("E") && id.length() > 1) {
-                try {
-                    int num = Integer.parseInt(id.substring(1));
-                    if (num > max) {
-                        max = num;
-                    }
-                } catch (NumberFormatException ignored) {
-                    // ignore non-numeric suffix
-                }
-            }
-        }
-        return String.format("E%02d", max + 1);
+        maxEventSeq++;
+        return String.format("E%02d", maxEventSeq);
     }
 
     // ---------- Memberships ----------
@@ -596,6 +615,18 @@ public class DataStore {
         return result;
     }
 
+    public boolean deleteRegistration(String memberId, String eventId) {
+        for (int i = 0; i < registrationCount; i++) {
+            if (registrations[i].getMemberId().equalsIgnoreCase(memberId)
+                    && registrations[i].getEventId().equalsIgnoreCase(eventId)) {
+                removeAt(registrations, registrationCount, i);
+                registrationCount--;
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void deleteRegistrationsByMember(String memberId) {
         int i = 0;
         while (i < registrationCount) {
@@ -696,6 +727,73 @@ public class DataStore {
             } else {
                 i++;
             }
+        }
+    }
+
+    /**
+     * Reconciles cached memberCount and regCount fields against persisted
+     * memberships and registrations after loading files, pruning dangling or
+     * duplicate junction records.
+     */
+    public void reconcileCounts() {
+        int mIdx = 0;
+        while (mIdx < membershipCount) {
+            Membership cur = memberships[mIdx];
+            boolean valid = findMember(cur.getMemberId()) != null && findClub(cur.getClubId()) != null;
+            boolean duplicate = false;
+            for (int j = 0; j < mIdx; j++) {
+                if (memberships[j].getMemberId().equalsIgnoreCase(cur.getMemberId())
+                        && memberships[j].getClubId().equalsIgnoreCase(cur.getClubId())) {
+                    duplicate = true;
+                    break;
+                }
+            }
+            if (!valid || duplicate) {
+                removeAt(memberships, membershipCount, mIdx);
+                membershipCount--;
+            } else {
+                mIdx++;
+            }
+        }
+
+        int rIdx = 0;
+        while (rIdx < registrationCount) {
+            Registration cur = registrations[rIdx];
+            boolean valid = findMember(cur.getMemberId()) != null && findEvent(cur.getEventId()) != null;
+            boolean duplicate = false;
+            for (int j = 0; j < rIdx; j++) {
+                if (registrations[j].getMemberId().equalsIgnoreCase(cur.getMemberId())
+                        && registrations[j].getEventId().equalsIgnoreCase(cur.getEventId())) {
+                    duplicate = true;
+                    break;
+                }
+            }
+            if (!valid || duplicate) {
+                removeAt(registrations, registrationCount, rIdx);
+                registrationCount--;
+            } else {
+                rIdx++;
+            }
+        }
+
+        for (int i = 0; i < clubCount; i++) {
+            int enrolled = 0;
+            for (int j = 0; j < membershipCount; j++) {
+                if (memberships[j].getClubId().equalsIgnoreCase(clubs[i].getId())) {
+                    enrolled++;
+                }
+            }
+            clubs[i].setMemberCount(enrolled);
+        }
+
+        for (int i = 0; i < eventCount; i++) {
+            int regs = 0;
+            for (int j = 0; j < registrationCount; j++) {
+                if (registrations[j].getEventId().equalsIgnoreCase(events[i].getId())) {
+                    regs++;
+                }
+            }
+            events[i].setRegCount(regs);
         }
     }
 }

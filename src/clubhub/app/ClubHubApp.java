@@ -37,23 +37,29 @@ public class ClubHubApp {
         }
 
         boolean active = true;
-        while (active) {
-            System.out.println();
-            System.out.println("  1. Log in");
-            System.out.println("  2. View demo credentials & SDG alignment");
-            System.out.println("  0. Exit");
-            int choice = InputReader.readInt(in, "Choose an option: ");
-            if (choice == 0) {
-                files.saveQuietly(store);
-                System.out.println("Data saved. Goodbye!");
-                active = false;
-            } else if (choice == 1) {
-                handleLogin();
-            } else if (choice == 2) {
-                printOverview();
-            } else {
-                System.out.println("  Invalid option. Please choose 0, 1, or 2.");
+        try {
+            while (active) {
+                System.out.println();
+                System.out.println("  1. Log in");
+                System.out.println("  2. View demo credentials & SDG alignment");
+                System.out.println("  0. Exit");
+                int choice = InputReader.readInt(in, "Choose an option: ");
+                if (choice == 0) {
+                    files.saveQuietly(store);
+                    System.out.println("Data saved. Goodbye!");
+                    active = false;
+                } else if (choice == 1) {
+                    handleLogin();
+                } else if (choice == 2) {
+                    printOverview();
+                } else {
+                    System.out.println("  Invalid option. Please choose 0, 1, or 2.");
+                }
             }
+        } catch (InputReader.EndOfInputException e) {
+            System.out.println();
+            files.saveQuietly(store);
+            System.out.println("Input ended. Data saved. Goodbye!");
         }
     }
 
@@ -67,8 +73,10 @@ public class ClubHubApp {
     private void printOverview() {
         System.out.println();
         System.out.println("--- Demo Accounts ---");
-        System.out.println("  Student : student / 1234  (Nurul Izzah - Gold tier)");
+        System.out.println("  Student : student / 1234  (Nurul Izzah   - Gold tier)");
         System.out.println("  Student : aisyah  / 2345  (Aisyah Rahman - Expiring soon)");
+        System.out.println("  Student : weijian / 3456  (Lim Wei Jian  - Bronze tier)");
+        System.out.println("  Student : arjun   / 5678  (Arjun Nair    - Expired)");
         System.out.println("  Admin   : admin   / 4321  (Operations Desk)");
         System.out.println("--- UN SDG Alignment ---");
         System.out.println("  SDG 4  (Quality Education)              : Expands inclusive co-curricular learning.");
@@ -80,10 +88,12 @@ public class ClubHubApp {
         int attempts = 0;
         while (attempts < MAX_LOGIN_ATTEMPTS) {
             System.out.println();
-            System.out.print("Username: ");
-            String username = in.nextLine().trim();
-            System.out.print("PIN: ");
-            String pin = in.nextLine().trim();
+            String username = InputReader.readRawLine(in, "Username: ").trim();
+            String pin = InputReader.readRawLine(in, "PIN: ").trim();
+            if (username.isEmpty() || pin.isEmpty()) {
+                System.out.println("  Username and PIN cannot be blank.");
+                continue;
+            }
 
             User user = store.findUser(username);
             if (user != null && user.checkPin(pin)) {

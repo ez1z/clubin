@@ -9,9 +9,11 @@ import clubhub.model.Event;
 import clubhub.model.Member;
 import clubhub.model.Student;
 import clubhub.service.ClubService;
+import clubhub.service.ReportService;
 import clubhub.storage.DataStore;
 import clubhub.storage.FileManager;
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.Scanner;
 
 /**
@@ -46,7 +48,7 @@ public class StudentMenu {
             System.out.println("  1. Browse & search clubs (join a club)");
             System.out.println("  2. My club memberships (view / leave)");
             System.out.println("  3. Upcoming events (browse & RSVP)");
-            System.out.println("  4. My event registrations");
+            System.out.println("  4. My event registrations (view / cancel RSVP)");
             System.out.println("  5. Digital member pass");
             System.out.println("  6. Attendance history");
             System.out.println("  7. AI Club Advisor (personalized recommendations)");
@@ -68,7 +70,7 @@ public class StudentMenu {
                     browseAndRegisterEvents(in);
                     break;
                 case 4:
-                    showMyRegistrations();
+                    showMyRegistrations(in);
                     break;
                 case 5:
                     showMemberPass();
@@ -88,8 +90,7 @@ public class StudentMenu {
 
     private void browseAndJoinClubs(Scanner in) {
         System.out.println();
-        System.out.print("Search by name, category, or keyword (Enter for all): ");
-        String term = in.nextLine().trim();
+        String term = InputReader.readRawLine(in, "Search by name, category, or keyword (Enter for all): ").trim();
         Club[] list = term.isEmpty() ? store.getAllClubs() : store.searchClubs(term);
         if (list.length == 0) {
             System.out.println("  No clubs match '" + term + "'.");
@@ -104,13 +105,13 @@ public class StudentMenu {
             String status = store.isMemberOf(student.getMemberId(), c.getId()) ? "JOINED"
                     : (c.isFull() ? "FULL" : "OPEN");
             System.out.printf("%-4s %-28s %-15s %3d / %-5d %s%n",
-                    c.getId(), c.getName(), c.getCategory(),
+                    ReportService.fit(c.getId(), 4), ReportService.fit(c.getName(), 28),
+                    ReportService.fit(c.getCategory(), 15),
                     c.getMemberCount(), c.getCapacity(), status);
             System.out.println("     " + c.getDescription());
         }
         System.out.println();
-        System.out.print("Enter Club ID to join (Enter to go back): ");
-        String clubId = in.nextLine().trim();
+        String clubId = InputReader.readRawLine(in, "Enter Club ID to join (Enter to go back): ").trim();
         if (clubId.isEmpty()) {
             return;
         }
@@ -138,8 +139,7 @@ public class StudentMenu {
                     joined[i].getMemberCount(), joined[i].getCapacity());
         }
         System.out.println();
-        System.out.print("Enter a Club ID to leave (Enter to go back): ");
-        String clubId = in.nextLine().trim();
+        String clubId = InputReader.readRawLine(in, "Enter a Club ID to leave (Enter to go back): ").trim();
         if (clubId.isEmpty()) {
             return;
         }
@@ -171,12 +171,12 @@ public class StudentMenu {
             String status = store.isRegistered(student.getMemberId(), e.getId()) ? "RSVP'D"
                     : (e.isFull() ? "FULL" : "OPEN");
             System.out.printf("%-5s %-25s %-12s %-23s %2d / %-3d +%-5d %s%n",
-                    e.getId(), e.getName(), e.getDate(), e.getLocation(),
+                    ReportService.fit(e.getId(), 5), ReportService.fit(e.getName(), 25),
+                    e.getDate(), ReportService.fit(e.getLocation(), 23),
                     e.getRegCount(), e.getCapacity(), e.getPointsAwarded(), status);
         }
         System.out.println();
-        System.out.print("Enter Event ID to register (Enter to go back): ");
-        String eventId = in.nextLine().trim();
+        String eventId = InputReader.readRawLine(in, "Enter Event ID to register (Enter to go back): ").trim();
         if (eventId.isEmpty()) {
             return;
         }
@@ -190,7 +190,7 @@ public class StudentMenu {
         }
     }
 
-    private void showMyRegistrations() {
+    private void showMyRegistrations(Scanner in) {
         Event[] registered = store.getRegisteredEvents(student.getMemberId());
         System.out.println();
         System.out.println("--- My Event Registrations (" + registered.length + ") ---");
@@ -202,8 +202,24 @@ public class StudentMenu {
             Event e = registered[i];
             boolean checkedIn = store.hasAttended(student.getMemberId(), e.getId());
             System.out.printf("  %-5s %-25s | %s | %-22s | %s%n",
-                    e.getId(), e.getName(), e.getDate(), e.getLocation(),
+                    ReportService.fit(e.getId(), 5), ReportService.fit(e.getName(), 25),
+                    e.getDate(), ReportService.fit(e.getLocation(), 22),
                     checkedIn ? "Checked in" : "Registered");
+        }
+        System.out.println();
+        String eventId = InputReader.readRawLine(in, "Enter Event ID to cancel RSVP (Enter to go back): ").trim();
+        if (eventId.isEmpty()) {
+            return;
+        }
+        if (!InputReader.confirm(in, "Cancel RSVP for event " + eventId + "?")) {
+            return;
+        }
+        try {
+            service.cancelRegistration(store, student.getMemberId(), eventId);
+            files.saveQuietly(store);
+            System.out.println("  RSVP cancelled.");
+        } catch (BusinessRuleException e) {
+            System.out.println("  [Notice] " + e.getMessage());
         }
     }
 
@@ -213,8 +229,10 @@ public class StudentMenu {
             System.out.println("  No member profile is linked to your account.");
             return;
         }
-        String today = FileManager.today();
-        String status = m.isExpired(today) ? "EXPIRED" : "ACTIVE";
+        LocalDate todayDate = LocalDate.now();
+        String today = todayDate.toString();
+        String cutoff = todayDate.plusDays(30).toString();
+        String status = m.getStatus(today, cutoff);
         int toNext = m.getPointsToNextTier();
         String tierNote = toNext == 0 ? "Top tier unlocked"
                 : toNext + " pts to next tier";
@@ -224,12 +242,12 @@ public class StudentMenu {
         System.out.println("+--------------------------------------------------+");
         System.out.printf("|  CLUBHUB DIGITAL PASS               [%6s]     |%n", m.getTier().toUpperCase());
         System.out.println("+--------------------------------------------------+");
-        System.out.printf("|  Name      : %-35s |%n", m.getName());
-        System.out.printf("|  Member ID : %-35s |%n", m.getId());
-        System.out.printf("|  Email     : %-35s |%n", m.getEmail());
-        System.out.printf("|  Points    : %-35s |%n", m.getPoints() + " pts (" + tierNote + ")");
-        System.out.printf("|  Valid Thru: %-35s |%n", m.getExpiry() + " (" + status + ")");
-        System.out.printf("|  Clubs     : %-35s |%n", joined.length + " active membership(s)");
+        System.out.printf("|  Name      : %-35s |%n", ReportService.fit(m.getName(), 35));
+        System.out.printf("|  Member ID : %-35s |%n", ReportService.fit(m.getId(), 35));
+        System.out.printf("|  Email     : %-35s |%n", ReportService.fit(m.getEmail(), 35));
+        System.out.printf("|  Points    : %-35s |%n", ReportService.fit(m.getPoints() + " pts (" + tierNote + ")", 35));
+        System.out.printf("|  Valid Thru: %-35s |%n", ReportService.fit(m.getExpiry() + " (" + status + ")", 35));
+        System.out.printf("|  Clubs     : %-35s |%n", ReportService.fit(joined.length + " active membership(s)", 35));
         System.out.println("+--------------------------------------------------+");
     }
 
@@ -330,10 +348,15 @@ public class StudentMenu {
 
         for (int i = 0; i < clubs.length; i++) {
             Club c = clubs[i];
-            String haystack = (c.getName() + " " + c.getCategory() + " " + c.getDescription()).toLowerCase();
+            String[] tokens = (c.getName() + " " + c.getCategory() + " " + c.getDescription())
+                    .toLowerCase().split("[^a-z0-9]+");
             int score = 0;
             for (int w = 0; w < words.length; w++) {
-                if (words[w].length() >= 3 && !isStopWord(words[w]) && haystack.contains(words[w])) {
+                String q = words[w];
+                if (!isSearchKeyword(q)) {
+                    continue;
+                }
+                if (matchesClubTokens(tokens, q)) {
                     score += 5;
                 }
             }
@@ -371,11 +394,41 @@ public class StudentMenu {
         return sb.toString();
     }
 
+    private static boolean isSearchKeyword(String word) {
+        if (word == null || word.isEmpty()) {
+            return false;
+        }
+        String[] shortAllowed = {"ai", "ml", "ui", "ux", "cs", "it", "sdg"};
+        for (int i = 0; i < shortAllowed.length; i++) {
+            if (shortAllowed[i].equals(word)) {
+                return true;
+            }
+        }
+        return word.length() >= 3 && !isStopWord(word);
+    }
+
+    /** Matches exact tokens or meaningful word-stem prefixes without middle-of-word false positives. */
+    private static boolean matchesClubTokens(String[] tokens, String query) {
+        for (int i = 0; i < tokens.length; i++) {
+            String tok = tokens[i];
+            if (tok.equals(query)) {
+                return true;
+            }
+            if (query.length() >= 4 && (tok.startsWith(query) || query.startsWith(tok) && tok.length() >= 4)) {
+                return true;
+            }
+            if (query.length() == 3 && tok.startsWith(query) && tok.length() <= 5) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Filters common filler words so offline keyword scoring stays accurate. */
     private static boolean isStopWord(String word) {
         String[] ignored = {
             "and", "the", "for", "with", "into", "from", "that", "this",
-            "have", "like", "love", "enjoy", "want", "some", "more", "club", "clubs"
+            "have", "like", "love", "enjoy", "want", "some", "more", "about", "club", "clubs"
         };
         for (int i = 0; i < ignored.length; i++) {
             if (ignored[i].equals(word)) {

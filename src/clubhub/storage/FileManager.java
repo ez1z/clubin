@@ -161,6 +161,10 @@ public class FileManager {
                 store.addAttendance(a);
             }
         }
+        if (store.getMemberCount() == 0 && store.getClubCount() == 0) {
+            System.out.println("[Warning] Companion data files (members.txt / clubs.txt) were empty or missing.");
+        }
+        store.reconcileCounts();
     }
 
     /** Persists every array in DataStore back to its respective .txt file. */
@@ -220,7 +224,7 @@ public class FileManager {
         if (text == null) {
             return "";
         }
-        return text.replace("\r", " ").replace("\n", " ").trim();
+        return text.replace("\r", " ").replace("\n", " ").replace("|", "/").trim();
     }
 
     /** Returns today's date in ISO yyyy-mm-dd format. */

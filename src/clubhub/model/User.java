@@ -88,10 +88,19 @@ public abstract class User implements FileRecord {
         if (parts.length < 4) {
             return null;
         }
+        String username = parts[0].trim();
+        String pin = parts[1].trim();
         String role = parts[2].trim().toLowerCase();
-        if ("admin".equals(role)) {
-            return new Admin(parts[0].trim(), parts[1].trim(), parts[3].trim());
+        String memberId = parts[3].trim();
+        if (username.isEmpty() || pin.isEmpty() || memberId.isEmpty()) {
+            return null;
         }
-        return new Student(parts[0].trim(), parts[1].trim(), parts[3].trim());
+        if ("admin".equals(role)) {
+            return new Admin(username, pin, memberId);
+        }
+        if ("student".equals(role)) {
+            return new Student(username, pin, memberId);
+        }
+        return null;
     }
 }

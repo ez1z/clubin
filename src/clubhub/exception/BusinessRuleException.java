@@ -6,6 +6,7 @@ package clubhub.exception;
  * below current enrolment, or creating a duplicate record.
  */
 public class BusinessRuleException extends Exception {
+    private static final long serialVersionUID = 1L;
 
     /**
      * Creates a business rule exception with a clear user-facing message.

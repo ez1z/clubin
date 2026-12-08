@@ -223,23 +223,38 @@ public class AIHelper {
         if (response == null || response.trim().isEmpty()) {
             throw new AIServiceException("empty response from AI service");
         }
-        int textKey = response.indexOf("\"text\"");
-        if (textKey < 0) {
-            throw new AIServiceException("no reply text found in response - " + excerpt(response));
-        }
-        int colon = response.indexOf(':', textKey + 6);
-        if (colon < 0) {
-            throw new AIServiceException("malformed JSON in AI response");
-        }
+        int searchFrom = 0;
         int startQuote = -1;
-        for (int i = colon + 1; i < response.length(); i++) {
-            if (!Character.isWhitespace(response.charAt(i))) {
-                startQuote = i;
+        while (searchFrom < response.length()) {
+            int textKey = response.indexOf("\"text\"", searchFrom);
+            if (textKey < 0) {
                 break;
             }
+            if (textKey > 0 && response.charAt(textKey - 1) == '\\') {
+                searchFrom = textKey + 6;
+                continue;
+            }
+            int afterKey = textKey + 6;
+            while (afterKey < response.length() && Character.isWhitespace(response.charAt(afterKey))) {
+                afterKey++;
+            }
+            if (afterKey >= response.length() || response.charAt(afterKey) != ':') {
+                // Matched a string value such as "type":"text" rather than the "text": key
+                searchFrom = textKey + 6;
+                continue;
+            }
+            int valueIdx = afterKey + 1;
+            while (valueIdx < response.length() && Character.isWhitespace(response.charAt(valueIdx))) {
+                valueIdx++;
+            }
+            if (valueIdx < response.length() && response.charAt(valueIdx) == '"') {
+                startQuote = valueIdx;
+                break;
+            }
+            searchFrom = afterKey + 1;
         }
-        if (startQuote < 0 || response.charAt(startQuote) != '"') {
-            throw new AIServiceException("malformed reply value in AI response");
+        if (startQuote < 0) {
+            throw new AIServiceException("no reply text found in response - " + excerpt(response));
         }
 
         StringBuilder sb = new StringBuilder();

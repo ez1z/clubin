@@ -1,5 +1,8 @@
 package clubhub.model;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+
 /**
  * Verified attendance record proving a member checked in to an event.
  * Stored in attendance.txt as: memberId|eventId|date
@@ -38,6 +41,17 @@ public class Attendance implements FileRecord {
         if (parts.length < 3) {
             return null;
         }
-        return new Attendance(parts[0].trim(), parts[1].trim(), parts[2].trim());
+        String memberId = parts[0].trim();
+        String eventId = parts[1].trim();
+        String date = parts[2].trim();
+        if (memberId.isEmpty() || eventId.isEmpty()) {
+            return null;
+        }
+        try {
+            LocalDate.parse(date);
+            return new Attendance(memberId, eventId, date);
+        } catch (DateTimeParseException e) {
+            return null;
+        }
     }
 }

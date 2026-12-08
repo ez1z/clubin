@@ -14,11 +14,29 @@ public final class InputReader {
     private InputReader() {
     }
 
+    /** Unchecked signal thrown when standard input reaches EOF (Ctrl+Z / Ctrl+D / closed pipe). */
+    public static final class EndOfInputException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+        public EndOfInputException() {
+            super("End of input stream reached");
+        }
+    }
+
+    /** Prints prompt and reads one line, throwing EndOfInputException cleanly on EOF. */
+    public static String readRawLine(Scanner in, String prompt) {
+        if (prompt != null && !prompt.isEmpty()) {
+            System.out.print(prompt);
+        }
+        if (!in.hasNextLine()) {
+            throw new EndOfInputException();
+        }
+        return in.nextLine();
+    }
+
     /** Reads any whole number, re-prompting until valid. */
     public static int readInt(Scanner in, String prompt) {
         while (true) {
-            System.out.print(prompt);
-            String line = in.nextLine().trim();
+            String line = readRawLine(in, prompt).trim();
             try {
                 return Integer.parseInt(line);
             } catch (NumberFormatException e) {
@@ -41,8 +59,7 @@ public final class InputReader {
     /** Reads an optional integer; blank input returns currentValue. */
     public static int readOptionalIntMin(Scanner in, String prompt, int currentValue, int minValue) {
         while (true) {
-            System.out.print(prompt + " [" + currentValue + "]: ");
-            String line = in.nextLine().trim();
+            String line = readRawLine(in, prompt + " [" + currentValue + "]: ").trim();
             if (line.isEmpty()) {
                 return currentValue;
             }
@@ -61,8 +78,7 @@ public final class InputReader {
     /** Reads non-blank text that does not contain the '|' file separator. */
     public static String readText(Scanner in, String prompt) {
         while (true) {
-            System.out.print(prompt);
-            String text = in.nextLine().trim();
+            String text = readRawLine(in, prompt).trim();
             if (text.isEmpty()) {
                 System.out.println("  This field cannot be blank.");
             } else if (text.contains("|")) {
@@ -73,11 +89,25 @@ public final class InputReader {
         }
     }
 
+    /** Reads a 4-digit numeric PIN. */
+    public static String readPin(Scanner in, String prompt) {
+        while (true) {
+            String pin = readText(in, prompt);
+            if (pin.length() == 4
+                    && Character.isDigit(pin.charAt(0))
+                    && Character.isDigit(pin.charAt(1))
+                    && Character.isDigit(pin.charAt(2))
+                    && Character.isDigit(pin.charAt(3))) {
+                return pin;
+            }
+            System.out.println("  PIN must be a 4-digit number (e.g. 1234).");
+        }
+    }
+
     /** Reads optional text; blank input returns currentValue. */
     public static String readOptionalText(Scanner in, String prompt, String currentValue) {
         while (true) {
-            System.out.print(prompt + " [" + currentValue + "]: ");
-            String text = in.nextLine().trim();
+            String text = readRawLine(in, prompt + " [" + currentValue + "]: ").trim();
             if (text.isEmpty()) {
                 return currentValue;
             }
@@ -105,8 +135,7 @@ public final class InputReader {
     /** Reads an optional email; blank input returns currentValue. */
     public static String readOptionalEmail(Scanner in, String prompt, String currentValue) {
         while (true) {
-            System.out.print(prompt + " [" + currentValue + "]: ");
-            String text = in.nextLine().trim();
+            String text = readRawLine(in, prompt + " [" + currentValue + "]: ").trim();
             if (text.isEmpty()) {
                 return currentValue;
             }
@@ -126,8 +155,7 @@ public final class InputReader {
     /** Reads a calendar date formatted as yyyy-mm-dd. */
     public static String readDate(Scanner in, String prompt) {
         while (true) {
-            System.out.print(prompt);
-            String text = in.nextLine().trim();
+            String text = readRawLine(in, prompt).trim();
             try {
                 LocalDate.parse(text);
                 return text;
@@ -140,8 +168,7 @@ public final class InputReader {
     /** Reads an optional date; blank input returns currentValue. */
     public static String readOptionalDate(Scanner in, String prompt, String currentValue) {
         while (true) {
-            System.out.print(prompt + " [" + currentValue + "]: ");
-            String text = in.nextLine().trim();
+            String text = readRawLine(in, prompt + " [" + currentValue + "]: ").trim();
             if (text.isEmpty()) {
                 return currentValue;
             }
@@ -156,8 +183,7 @@ public final class InputReader {
 
     /** Prompts for a yes/no confirmation. */
     public static boolean confirm(Scanner in, String prompt) {
-        System.out.print(prompt + " (y/n): ");
-        String answer = in.nextLine().trim().toLowerCase();
+        String answer = readRawLine(in, prompt + " (y/n): ").trim().toLowerCase();
         return answer.equals("y") || answer.equals("yes");
     }
 }

@@ -32,6 +32,11 @@ public class Registration implements FileRecord {
         if (parts.length < 2) {
             return null;
         }
-        return new Registration(parts[0].trim(), parts[1].trim());
+        String mId = parts[0].trim();
+        String eId = parts[1].trim();
+        if (mId.isEmpty() || eId.isEmpty()) {
+            return null;
+        }
+        return new Registration(mId, eId);
     }
 }

@@ -16,6 +16,8 @@ inside `docs/` (for example `python -m http.server 8000`).
 |---|---|---|---|
 | Student | `student` | `1234` | Nurul Izzah — Gold tier (`M001`) |
 | Student | `aisyah` | `2345` | Aisyah Rahman — Expiring within 30 days (`M002`) |
+| Student | `weijian` | `3456` | Lim Wei Jian — Bronze tier (`M003`) |
+| Student | `arjun` | `5678` | Arjun Nair — Expired membership (`M004`) |
 | Admin | `admin` | `4321` | Full Operations Desk & Report Export |
 
 > **Note:** The graded WIX1002 / FOP Hackathon deliverable is the Java console

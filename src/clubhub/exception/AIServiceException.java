@@ -7,6 +7,7 @@ package clubhub.exception;
  * application running normally.
  */
 public class AIServiceException extends Exception {
+    private static final long serialVersionUID = 1L;
 
     /**
      * Creates an AI service exception with a human-readable explanation.

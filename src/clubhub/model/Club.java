@@ -95,6 +95,11 @@ public class Club implements FileRecord {
         this.description = description;
     }
 
+    /** Resets enrolled member count when reconciling persisted records. */
+    public void setMemberCount(int memberCount) {
+        this.memberCount = memberCount < 0 ? 0 : memberCount;
+    }
+
     public void setCapacity(int capacity) {
         this.capacity = capacity;
     }
@@ -115,24 +120,27 @@ public class Club implements FileRecord {
         String[] parts = line.split("\\|");
         try {
             if (parts.length >= 6) {
-                return new Club(
-                        parts[0].trim(),
-                        parts[1].trim(),
-                        parts[2].trim(),
-                        parts[3].trim(),
-                        Integer.parseInt(parts[4].trim()),
-                        Integer.parseInt(parts[5].trim())
-                );
+                String id = parts[0].trim();
+                String name = parts[1].trim();
+                String category = parts[2].trim();
+                String desc = parts[3].trim();
+                int count = Integer.parseInt(parts[4].trim());
+                int cap = Integer.parseInt(parts[5].trim());
+                if (id.isEmpty() || name.isEmpty() || count < 0 || cap < 1) {
+                    return null;
+                }
+                return new Club(id, name, category.isEmpty() ? "General" : category,
+                        desc.isEmpty() ? "Campus student organisation" : desc, count, cap);
             }
             if (parts.length >= 4) {
-                return new Club(
-                        parts[0].trim(),
-                        parts[1].trim(),
-                        "General",
-                        "Campus student organisation",
-                        Integer.parseInt(parts[2].trim()),
-                        Integer.parseInt(parts[3].trim())
-                );
+                String id = parts[0].trim();
+                String name = parts[1].trim();
+                int count = Integer.parseInt(parts[2].trim());
+                int cap = Integer.parseInt(parts[3].trim());
+                if (id.isEmpty() || name.isEmpty() || count < 0 || cap < 1) {
+                    return null;
+                }
+                return new Club(id, name, "General", "Campus student organisation", count, cap);
             }
         } catch (NumberFormatException e) {
             return null;

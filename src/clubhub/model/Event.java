@@ -1,5 +1,8 @@
 package clubhub.model;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+
 /**
  * A scheduled campus event hosted by a club.
  * Stored in events.txt as:
@@ -105,6 +108,11 @@ public class Event implements FileRecord {
         this.location = location;
     }
 
+    /** Resets registration count when reconciling persisted records. */
+    public void setRegCount(int regCount) {
+        this.regCount = regCount < 0 ? 0 : regCount;
+    }
+
     public void setCapacity(int capacity) {
         this.capacity = capacity;
     }
@@ -131,17 +139,21 @@ public class Event implements FileRecord {
             return null;
         }
         try {
-            return new Event(
-                    parts[0].trim(),
-                    parts[1].trim(),
-                    parts[2].trim(),
-                    parts[3].trim(),
-                    parts[4].trim(),
-                    Integer.parseInt(parts[5].trim()),
-                    Integer.parseInt(parts[6].trim()),
-                    Integer.parseInt(parts[7].trim())
-            );
-        } catch (NumberFormatException e) {
+            String id = parts[0].trim();
+            String clubId = parts[1].trim();
+            String name = parts[2].trim();
+            String date = parts[3].trim();
+            String location = parts[4].trim();
+            int cap = Integer.parseInt(parts[5].trim());
+            int reg = Integer.parseInt(parts[6].trim());
+            int pts = Integer.parseInt(parts[7].trim());
+            if (id.isEmpty() || clubId.isEmpty() || name.isEmpty() || location.isEmpty()
+                    || cap < 1 || reg < 0 || pts < 0) {
+                return null;
+            }
+            LocalDate.parse(date);
+            return new Event(id, clubId, name, date, location, cap, reg, pts);
+        } catch (NumberFormatException | DateTimeParseException e) {
             return null;
         }
     }

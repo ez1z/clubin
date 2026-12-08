@@ -32,6 +32,11 @@ public class Membership implements FileRecord {
         if (parts.length < 2) {
             return null;
         }
-        return new Membership(parts[0].trim(), parts[1].trim());
+        String mId = parts[0].trim();
+        String cId = parts[1].trim();
+        if (mId.isEmpty() || cId.isEmpty()) {
+            return null;
+        }
+        return new Membership(mId, cId);
     }
 }

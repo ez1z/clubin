@@ -11,6 +11,7 @@ import clubhub.model.Student;
 import clubhub.storage.DataStore;
 import clubhub.storage.FileManager;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 
 /**
  * Centralises all ClubHub business rules (membership eligibility, capacity
@@ -94,6 +95,24 @@ public class ClubService {
         event.addRegistration();
     }
 
+    /** Cancels an existing event RSVP before attendance check-in has occurred. */
+    public void cancelRegistration(DataStore store, String memberId, String eventId)
+            throws BusinessRuleException {
+        Event event = store.findEvent(eventId);
+        if (event == null) {
+            throw new BusinessRuleException("Event '" + eventId + "' was not found.");
+        }
+        if (!store.isRegistered(memberId, event.getId())) {
+            throw new BusinessRuleException("You are not registered for " + event.getName() + ".");
+        }
+        if (store.hasAttended(memberId, event.getId())) {
+            throw new BusinessRuleException("Cannot cancel RSVP for " + event.getName()
+                    + " after attendance check-in has been verified.");
+        }
+        store.deleteRegistration(memberId, event.getId());
+        event.removeRegistration();
+    }
+
     /**
      * Checks a member into an event: member must exist, hold an active membership,
      * be registered, and not already checked in. Awards event loyalty points.
@@ -111,6 +130,10 @@ public class ClubService {
             throw new BusinessRuleException("Event '" + eventId + "' was not found.");
         }
         String today = FileManager.today();
+        if (event.getDate().compareTo(today) > 0) {
+            throw new BusinessRuleException("Check-in for " + event.getName()
+                    + " opens on the event date (" + event.getDate() + ").");
+        }
         if (member.isExpired(today)) {
             throw new BusinessRuleException(member.getName() + "'s membership expired on "
                     + member.getExpiry() + ". Renew before check-in.");
@@ -134,26 +157,86 @@ public class ClubService {
     public Member addMember(DataStore store, String name, String email, int points,
                             String expiry, String username, String pin)
             throws BusinessRuleException {
+        String cleanName = name == null ? "" : name.trim();
+        String cleanEmail = email == null ? "" : email.trim();
+        if (cleanName.isEmpty() || cleanEmail.isEmpty()) {
+            throw new BusinessRuleException("Member name and email cannot be blank.");
+        }
         if (points < 0) {
             throw new BusinessRuleException("Loyalty points cannot be negative.");
         }
-        if (username != null && !username.isEmpty()) {
-            if (store.findUser(username) != null) {
-                throw new BusinessRuleException("Username '" + username + "' is already taken.");
+        validateIsoDate(expiry, "Expiry date");
+        if (store.findMemberByEmail(cleanEmail) != null) {
+            throw new BusinessRuleException("A member with email '" + cleanEmail + "' already exists.");
+        }
+        if (!store.canAddMember()) {
+            throw new BusinessRuleException("Member storage capacity reached.");
+        }
+        String cleanUser = username == null ? "" : username.trim();
+        String cleanPin = pin == null ? "" : pin.trim();
+        if (!cleanUser.isEmpty()) {
+            if (!store.canAddUser()) {
+                throw new BusinessRuleException("User login storage capacity reached.");
             }
-            if (pin == null || pin.isEmpty()) {
-                throw new BusinessRuleException("PIN is required when creating a login account.");
+            if (store.findUser(cleanUser) != null) {
+                throw new BusinessRuleException("Username '" + cleanUser + "' is already taken.");
+            }
+            if (!isFourDigitPin(cleanPin)) {
+                throw new BusinessRuleException("PIN must be a 4-digit number.");
             }
         }
         String id = store.nextMemberId();
-        Member member = new Member(id, name, email, points, expiry);
-        if (!store.addMember(member)) {
-            throw new BusinessRuleException("Member storage capacity reached.");
-        }
-        if (username != null && !username.isEmpty()) {
-            store.addUser(new Student(username, pin, id));
+        Member member = new Member(id, cleanName, cleanEmail, points, expiry.trim());
+        store.addMember(member);
+        if (!cleanUser.isEmpty()) {
+            store.addUser(new Student(cleanUser, cleanPin, id));
         }
         return member;
+    }
+
+    /** Updates an existing member while enforcing unique email and valid fields. */
+    public void updateMember(DataStore store, String memberId, String name, String email,
+                             int points, String expiry) throws BusinessRuleException {
+        Member member = store.findMember(memberId);
+        if (member == null) {
+            throw new BusinessRuleException("Member '" + memberId + "' was not found.");
+        }
+        String cleanName = name == null ? "" : name.trim();
+        String cleanEmail = email == null ? "" : email.trim();
+        if (cleanName.isEmpty() || cleanEmail.isEmpty()) {
+            throw new BusinessRuleException("Member name and email cannot be blank.");
+        }
+        if (points < 0) {
+            throw new BusinessRuleException("Loyalty points cannot be negative.");
+        }
+        validateIsoDate(expiry, "Expiry date");
+        Member dup = store.findMemberByEmail(cleanEmail);
+        if (dup != null && !dup.getId().equalsIgnoreCase(member.getId())) {
+            throw new BusinessRuleException("Another member already uses email '" + cleanEmail + "'.");
+        }
+        member.setName(cleanName);
+        member.setEmail(cleanEmail);
+        member.setPoints(points);
+        member.setExpiry(expiry.trim());
+    }
+
+    private static boolean isFourDigitPin(String pin) {
+        return pin != null && pin.length() == 4
+                && Character.isDigit(pin.charAt(0))
+                && Character.isDigit(pin.charAt(1))
+                && Character.isDigit(pin.charAt(2))
+                && Character.isDigit(pin.charAt(3));
+    }
+
+    private static void validateIsoDate(String date, String label) throws BusinessRuleException {
+        if (date == null || date.trim().isEmpty()) {
+            throw new BusinessRuleException(label + " is required.");
+        }
+        try {
+            LocalDate.parse(date.trim());
+        } catch (DateTimeParseException e) {
+            throw new BusinessRuleException(label + " must be a valid yyyy-mm-dd date.");
+        }
     }
 
     /** Extends a member's expiry by 1 year from today or their current expiry (whichever is later). */
@@ -163,7 +246,12 @@ public class ClubService {
             throw new BusinessRuleException("Member '" + memberId + "' was not found.");
         }
         LocalDate today = LocalDate.now();
-        LocalDate current = LocalDate.parse(member.getExpiry());
+        LocalDate current;
+        try {
+            current = LocalDate.parse(member.getExpiry());
+        } catch (DateTimeParseException e) {
+            current = today;
+        }
         LocalDate base = current.isAfter(today) ? current : today;
         String renewed = base.plusYears(1).toString();
         member.setExpiry(renewed);
@@ -245,14 +333,24 @@ public class ClubService {
         if (club == null) {
             throw new BusinessRuleException("Hosting club '" + clubId + "' was not found.");
         }
+        String cleanName = name == null ? "" : name.trim();
+        String cleanLocation = location == null ? "" : location.trim();
+        if (cleanName.isEmpty() || cleanLocation.isEmpty()) {
+            throw new BusinessRuleException("Event title and venue cannot be blank.");
+        }
+        validateIsoDate(date, "Event date");
+        String cleanDate = date.trim();
+        if (cleanDate.compareTo(FileManager.today()) < 0) {
+            throw new BusinessRuleException("Event date cannot be in the past.");
+        }
         if (capacity < 1) {
             throw new BusinessRuleException("Event capacity must be at least 1.");
         }
         if (points < 0) {
             throw new BusinessRuleException("Loyalty points awarded cannot be negative.");
         }
-        Event event = new Event(store.nextEventId(), club.getId(), name, date,
-                location, capacity, 0, points);
+        Event event = new Event(store.nextEventId(), club.getId(), cleanName, cleanDate,
+                cleanLocation, capacity, 0, points);
         if (!store.addEvent(event)) {
             throw new BusinessRuleException("Event storage capacity reached.");
         }
@@ -267,6 +365,16 @@ public class ClubService {
         if (event == null) {
             throw new BusinessRuleException("Event '" + eventId + "' was not found.");
         }
+        String cleanName = name == null ? "" : name.trim();
+        String cleanLocation = location == null ? "" : location.trim();
+        if (cleanName.isEmpty() || cleanLocation.isEmpty()) {
+            throw new BusinessRuleException("Event title and venue cannot be blank.");
+        }
+        validateIsoDate(date, "Event date");
+        String cleanDate = date.trim();
+        if (!cleanDate.equals(event.getDate()) && cleanDate.compareTo(FileManager.today()) < 0) {
+            throw new BusinessRuleException("Event date cannot be moved to a past date.");
+        }
         if (capacity < event.getRegCount()) {
             throw new BusinessRuleException("Capacity (" + capacity
                     + ") cannot be lower than current registrations ("
@@ -275,9 +383,9 @@ public class ClubService {
         if (points < 0) {
             throw new BusinessRuleException("Points awarded cannot be negative.");
         }
-        event.setName(name);
-        event.setDate(date);
-        event.setLocation(location);
+        event.setName(cleanName);
+        event.setDate(cleanDate);
+        event.setLocation(cleanLocation);
         event.setCapacity(capacity);
         event.setPointsAwarded(points);
     }

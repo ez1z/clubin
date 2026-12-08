@@ -166,15 +166,18 @@ public class AdminMenu {
             System.out.println("  No matching members found.");
             return;
         }
-        String today = FileManager.today();
+        LocalDate todayDate = LocalDate.now();
+        String today = todayDate.toString();
+        String cutoff = todayDate.plusDays(30).toString();
         System.out.printf("%-6s %-20s %-26s %-6s %-7s %-11s %s%n",
                 "ID", "Name", "Email", "Pts", "Tier", "Expiry", "Status");
-        System.out.println("---------------------------------------------------------------------------------------");
+        System.out.println("----------------------------------------------------------------------------------------------");
         for (int i = 0; i < list.length; i++) {
             Member m = list[i];
             System.out.printf("%-6s %-20s %-26s %-6d %-7s %-11s %s%n",
-                    m.getId(), m.getName(), m.getEmail(), m.getPoints(),
-                    m.getTier(), m.getExpiry(), m.isExpired(today) ? "EXPIRED" : "ACTIVE");
+                    ReportService.fit(m.getId(), 6), ReportService.fit(m.getName(), 20),
+                    ReportService.fit(m.getEmail(), 26), m.getPoints(),
+                    m.getTier(), m.getExpiry(), m.getStatus(today, cutoff));
         }
     }
 
@@ -188,7 +191,7 @@ public class AdminMenu {
         String pin = "";
         if (InputReader.confirm(in, "Create a student login account for this member?")) {
             username = InputReader.readText(in, "Username: ");
-            pin = InputReader.readText(in, "PIN: ");
+            pin = InputReader.readPin(in, "4-digit PIN: ");
         }
         try {
             Member created = service.addMember(store, name, email, points, expiry, username, pin);
@@ -207,12 +210,17 @@ public class AdminMenu {
             System.out.println("  Member '" + id + "' not found.");
             return;
         }
-        m.setName(InputReader.readOptionalText(in, "Name", m.getName()));
-        m.setEmail(InputReader.readOptionalEmail(in, "Email", m.getEmail()));
-        m.setPoints(InputReader.readOptionalIntMin(in, "Points", m.getPoints(), 0));
-        m.setExpiry(InputReader.readOptionalDate(in, "Expiry", m.getExpiry()));
-        files.saveQuietly(store);
-        System.out.println("  Updated member " + m.getId() + ".");
+        String name = InputReader.readOptionalText(in, "Name", m.getName());
+        String email = InputReader.readOptionalEmail(in, "Email", m.getEmail());
+        int points = InputReader.readOptionalIntMin(in, "Points", m.getPoints(), 0);
+        String expiry = InputReader.readOptionalDate(in, "Expiry", m.getExpiry());
+        try {
+            service.updateMember(store, m.getId(), name, email, points, expiry);
+            files.saveQuietly(store);
+            System.out.println("  Updated member " + m.getId() + ".");
+        } catch (BusinessRuleException e) {
+            System.out.println("  [Error] " + e.getMessage());
+        }
     }
 
     private void renewMemberFlow(Scanner in) {
@@ -336,9 +344,14 @@ public class AdminMenu {
     private void removeMemberFromClubFlow(Scanner in) {
         printClubsTable();
         String clubId = InputReader.readText(in, "Club ID: ");
-        Member[] roster = store.getMembersOfClub(clubId);
+        Club club = store.findClub(clubId);
+        if (club == null) {
+            System.out.println("  Club '" + clubId + "' not found.");
+            return;
+        }
+        Member[] roster = store.getMembersOfClub(club.getId());
         if (roster.length == 0) {
-            System.out.println("  No members currently enrolled in club " + clubId + ".");
+            System.out.println("  No members currently enrolled in " + club.getName() + ".");
             return;
         }
         for (int i = 0; i < roster.length; i++) {
@@ -346,9 +359,9 @@ public class AdminMenu {
         }
         String memberId = InputReader.readText(in, "Member ID to remove: ");
         try {
-            service.leaveClub(store, memberId, clubId);
+            service.leaveClub(store, memberId, club.getId());
             files.saveQuietly(store);
-            System.out.println("  Removed " + memberId + " from club " + clubId + ".");
+            System.out.println("  Removed " + memberId + " from " + club.getName() + ".");
         } catch (BusinessRuleException e) {
             System.out.println("  [Error] " + e.getMessage());
         }
@@ -496,32 +509,41 @@ public class AdminMenu {
     // ---------- Reports ----------
 
     private void reportsMenu(Scanner in) {
-        System.out.println();
-        System.out.println("--- Generate & Export Reports (saved to reports/) ---");
-        System.out.println("  1. Members Directory Report (members_report.txt)");
-        System.out.println("  2. Event Attendance Report (attendance_report.txt)");
-        System.out.println("  3. Expiring Memberships Report (expiring_report.txt)");
-        System.out.println("  4. Clubs Utilisation Summary (clubs_summary_report.txt)");
-        System.out.println("  0. Back");
-        int choice = InputReader.readInt(in, "Choose a report: ");
-        try {
-            String output = null;
-            if (choice == 1) {
-                output = reportService.generateMembersReport(store, files);
-            } else if (choice == 2) {
-                output = reportService.generateAttendanceReport(store, files);
-            } else if (choice == 3) {
-                output = reportService.generateExpiringReport(store, files);
-            } else if (choice == 4) {
-                output = reportService.generateClubsSummaryReport(store, files);
+        boolean back = false;
+        while (!back) {
+            System.out.println();
+            System.out.println("--- Generate & Export Reports (saved to reports/) ---");
+            System.out.println("  1. Members Directory Report (members_report.txt)");
+            System.out.println("  2. Event Attendance Report (attendance_report.txt)");
+            System.out.println("  3. Expiring Memberships Report (expiring_report.txt)");
+            System.out.println("  4. Clubs Utilisation Summary (clubs_summary_report.txt)");
+            System.out.println("  0. Back");
+            int choice = InputReader.readInt(in, "Choose a report: ");
+            if (choice == 0) {
+                back = true;
+                continue;
             }
-            if (output != null) {
-                System.out.println();
-                System.out.println(output);
-                System.out.println("  Saved successfully inside reports/ folder.");
+            try {
+                String output = null;
+                if (choice == 1) {
+                    output = reportService.generateMembersReport(store, files);
+                } else if (choice == 2) {
+                    output = reportService.generateAttendanceReport(store, files);
+                } else if (choice == 3) {
+                    output = reportService.generateExpiringReport(store, files);
+                } else if (choice == 4) {
+                    output = reportService.generateClubsSummaryReport(store, files);
+                } else {
+                    System.out.println("  Invalid option. Please choose 0-4.");
+                }
+                if (output != null) {
+                    System.out.println();
+                    System.out.println(output);
+                    System.out.println("  Saved successfully inside reports/ folder.");
+                }
+            } catch (IOException e) {
+                System.out.println("  [Error] Could not write report: " + e.getMessage());
             }
-        } catch (IOException e) {
-            System.out.println("  [Error] Could not write report: " + e.getMessage());
         }
     }
 
