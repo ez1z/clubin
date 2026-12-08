@@ -1,0 +1,15 @@
+# ClubHub AI Configuration Template
+# -------------------------------------------------------------
+# 1. Copy this file to `config.txt` in the project root folder.
+# 2. Replace the placeholder value below with your ILMUCode API key.
+# 3. NEVER commit `config.txt` to GitHub (it is listed in .gitignore).
+#
+# Without `config.txt` or an internet connection, ClubHub throws
+# AIServiceException, catches it gracefully, displays an offline
+# recommendation, and keeps every other feature working.
+
+ILMU_API_KEY=paste-your-key-here
+
+# Optional overrides (defaults target the ILMUCode sponsored endpoint):
+# AI_ENDPOINT=https://api.ilmu.ai/anthropic/v1/messages
+# AI_MODEL=ilmu-glm-5.3-flash

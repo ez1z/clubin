@@ -1,79 +1,58 @@
 # ClubHub — Hackathon Submission Package
 
-**Track:** Campus Club / Society Management System
-**Team:** 4 students (same OCC)
-**Deadline:** 11:00 pm, 10 December 2026
-**Repo:** https://github.com/ez1z/clubin
-**Live web demo (GitHub Pages):** https://ez1z.github.io/clubin/
+**Track:** Campus Club / Society Management System  
+**Team:** 4 students (same OCC)  
+**Deadline:** 11:00 pm, 10 December 2026  
+**Repository:** https://github.com/ez1z/clubin  
+**Live Web Companion (GitHub Pages):** https://ez1z.github.io/clubin/
 
-## What is ClubHub
+## Overview
 
-ClubHub is a campus club management system with a **Java console core** (the graded
-deliverable) and an **HTML/JS web prototype** (allowed by the rules; deployed with
-GitHub Pages). Students browse and join clubs, register for events, check in to earn
-loyalty points (Bronze/Silver/Gold tiers), and get **AI-powered club recommendations**
-through the ILMU Code endpoint. Admins manage members, clubs and events, run event
-check-in, and generate text reports.
+ClubHub combines a **pure-Java `Scanner` console core** (`src/clubhub/`, the
+graded WIX1002 deliverable) with a synced **University Editorial Almanac web
+companion** (`docs/`, published via GitHub Pages). Students explore and join
+campus societies, RSVP for upcoming events, earn loyalty tier points
+(Bronze / Silver / Gold), and consult an **AI Club Advisor** powered by
+ILMUCode. Admins operate a full management desk for members, clubs, events,
+verified check-in, text reports, and **AI Engagement Insights**.
 
 ## SDG Alignment
 
-**SDG 4 — Quality Education:** ClubHub makes it easier for students to discover and
-join co-curricular clubs, which build teamwork, leadership and organisational skills
-that complement formal coursework.
+- **SDG 4 — Quality Education:** Expands access to co-curricular student
+  organisations that cultivate leadership, collaboration, and applied technical
+  skills alongside formal coursework.
+- **SDG 11 — Sustainable Cities & Communities:** Keeps university campus life
+  organised, transparent, and inclusive through structured society directories,
+  event attendance tracking, and renewal alerts.
 
-**SDG 11 — Sustainable Cities & Communities:** A single organised hub for campus club
-life strengthens the campus community itself — better-run clubs, visible events and
-inclusive participation keep student communities active and connected.
+## Requirement & Rubric Checklist
 
-## Requirement Checklist
-
-| Requirement | Status | Where |
+| Requirement | Status | Location |
 |---|---|---|
-| ≥ 10 Java classes | 13 classes | `ClubHub/src/` |
-| Scanner-based text menu | yes | `ClubHubApp`, `Student`, `Admin` |
-| Plain arrays + int counters (no ArrayList/LinkedList/HashMap) | yes | `DataStore` |
-| Loops for search/add/delete | yes | `DataStore` (find/delete/shift loops) |
-| Data saved to .txt and reloaded | yes | `FileManager` + `data/*.txt` |
-| File formats documented | yes | `ClubHub/README.md` |
-| Reports saved to file | yes | `reports/members_report.txt`, `attendance_report.txt`, `expiring_report.txt` |
-| Business rules per role | yes | 3-attempt login, capacity/full, duplicate, expiry checks |
-| Abstract parent + 2 subclasses, overridden methods | yes | `User` (abstract) → `Student`, `Admin` override `showMenu()`/`getRole()` |
-| Custom exception | yes | `AIServiceException` |
-| Invalid input never crashes | yes | `InputReader` + guards throughout |
-| `AIHelper` with `String ask(String prompt)` | yes | `AIHelper.java` |
-| HTTP via `java.net.HttpURLConnection` | yes | `AIHelper.post()` |
-| JSON built/parsed with String methods, no libraries | yes | `AIHelper` (indexOf/substring/charAt) |
-| API key read from file, not in source/GitHub | yes | `.env` (gitignored); `.env.example` template |
-| Setup instructions for evaluator | yes | `ClubHub/README.md` — "AI assistant setup" |
-| AI unavailable → clear fallback, program keeps working | yes | catches `AIServiceException`, local recommendation |
-| AI replies logged to ai_log.txt | yes | `data/ai_log.txt` |
-| Compiles in NetBeans | yes | default package, Java 8 language level verified |
+| ≥ 10 Java classes (Weeks 1–10 topics) | 21 classes | `src/clubhub/` |
+| Text menu reading input with `Scanner` | Yes | `ClubHubApp`, `StudentMenu`, `AdminMenu`, `InputReader` |
+| Plain Java arrays + `int` counters (no `ArrayList`/`LinkedList`/`HashMap`) | Yes | `DataStore` (7 typed arrays + 7 counters) |
+| Loops for searching, adding, deleting | Yes | `DataStore` (loop search/filter & shift-left delete) |
+| Save/reload all data via `.txt` files | Yes | `FileManager` + `data/*.txt` |
+| Documented file formats | Yes | `README.md` & `FileManager.java` |
+| Generated reports saved to `.txt` | Yes | `ReportService` → `reports/*.txt` (4 reports) |
+| Menus & business rules for every role | Yes | `StudentMenu`, `AdminMenu`, `ClubService` |
+| Abstract parent + ≥2 subclasses + overridden methods | Yes | `User` → `Student`, `Admin` (`showMenu`, `getRole`, `getAccessSummary`) |
+| Custom exceptions (AI + business rules) | Yes | `AIServiceException`, `BusinessRuleException` |
+| Invalid input handled without crashing | Yes | `InputReader` + exception handling across menus |
+| Single `AIHelper` with `String ask(String prompt)` | Yes | `src/clubhub/ai/AIHelper.java` |
+| HTTP via `java.net.HttpURLConnection` | Yes | `AIHelper.postJson()` |
+| JSON built & parsed with `String` methods only | Yes | `AIHelper.buildRequestJson()` & `extractReplyText()` |
+| API key read from `config.txt`, excluded from GitHub | Yes | `config.txt` in `.gitignore`; `config.example.txt` provided |
+| Evaluator setup instructions | Yes | `README.md` — "AI Assistant Setup (`config.txt`)" |
+| Offline fallback on `AIServiceException` | Yes | Caught in `StudentMenu` & `AdminMenu` with local fallback |
+| Every AI reply logged to `ai_log.txt` | Yes | `FileManager.appendAiLog()` → `data/ai_log.txt` |
+| Compiles cleanly in NetBeans / JDK 8+ | Yes | Verified with `javac --release 8` |
 
-## How to Run (evaluator)
+## Submission Items (Deadline: 11:00 pm, 10 Dec 2026)
 
-1. Clone or download the repo.
-2. `cd ClubHub`
-3. Compile: `javac -encoding UTF-8 -d build src/*.java`
-4. Run: `java -cp build ClubHubApp` (in NetBeans: open the folder, set main class
-   `ClubHubApp`)
-5. Demo accounts: **student / 1234**, **admin / 4321**
-6. For the AI assistant: copy `.env.example` to `.env` and paste an ILMU API key
-   (see `ClubHub/README.md`). Without a key the app still runs — the assistant
-   falls back to a local recommendation.
-
-## Submission Items (deadline 11 pm, 10 Dec 2026)
-
-- [ ] GitHub repo link → https://github.com/ez1z/clubin
-- [ ] Web demo link → https://ez1z.github.io/clubin/
+- [ ] GitHub repository link → https://github.com/ez1z/clubin
+- [ ] Live web companion link → https://ez1z.github.io/clubin/
 - [ ] Video demo / presentation
-- [ ] Final code zip (or repo link) via Spectrum
-- [ ] Register team via UM SiswaMail on the hackathon portal
-
-## Team Notes
-
-- The `.env` file with the real API key is **never pushed** (in `.gitignore`).
-  Each team member / evaluator creates their own from `.env.example`.
-- The web prototype is a UI demo; the Java console program is the complete,
-  graded implementation of all rules.
-- AI usage follows the hackathon rules: the app's AI feature is implemented through
-  `AIHelper` exactly as required (ILMU Code endpoint, sponsored credits).
+- [ ] Final code zip / repository link submitted on Spectrum & Hackathon Portal
+- [ ] Team registration completed via UM SiswaMail on the Hackathon Portal

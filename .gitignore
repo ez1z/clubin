@@ -1,14 +1,21 @@
-# API key - never commit
+# API keys - NEVER commit real credentials
+config.txt
 .env
 
-# Compiled classes and runtime data
+# Compiled classes and runtime data/reports
 build/
 data/
 reports/
 
-# Frontend scratch
-extracted/
+# IDE and build tool metadata
+.idea/
+.vscode/
+*.iml
+out/
+dist/
+nbproject/private/
 
-# OS noise
+# Local scratch / OS noise
+extracted/
 Thumbs.db
 .DS_Store

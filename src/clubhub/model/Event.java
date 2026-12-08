@@ -1,17 +1,32 @@
+package clubhub.model;
+
 /**
- * An event run by a club. Stored in events.txt as
- * id|clubId|name|date|location|capacity|regCount|pointsAwarded.
+ * A scheduled campus event hosted by a club.
+ * Stored in events.txt as:
+ *   eventId|clubId|name|date|location|capacity|regCount|pointsAwarded
  */
 public class Event implements FileRecord {
-    private String id;
-    private String clubId;
+    private final String id;
+    private final String clubId;
     private String name;
-    private String date;      // yyyy-mm-dd
+    private String date; // ISO yyyy-mm-dd
     private String location;
     private int capacity;
     private int regCount;
     private int pointsAwarded;
 
+    /**
+     * Constructs an Event record.
+     *
+     * @param id            unique event ID (e.g. "E01")
+     * @param clubId        hosting club ID
+     * @param name          event title
+     * @param date          event date in yyyy-mm-dd format
+     * @param location      campus venue
+     * @param capacity      maximum registrations allowed
+     * @param regCount      current number of registered students
+     * @param pointsAwarded loyalty points awarded upon verified check-in
+     */
     public Event(String id, String clubId, String name, String date, String location,
                  int capacity, int regCount, int pointsAwarded) {
         this.id = id;
@@ -24,19 +39,26 @@ public class Event implements FileRecord {
         this.pointsAwarded = pointsAwarded;
     }
 
-    /** True when the event date is today or later. */
+    /** Returns true when the event takes place today or on a future date. */
     public boolean isUpcoming(String today) {
         return date.compareTo(today) >= 0;
     }
 
-    /** True when the event cannot accept more registrations. */
+    /** Returns true when registrations have reached capacity. */
     public boolean isFull() {
         return regCount >= capacity;
     }
 
-    /** Called when a student registers. */
+    /** Increments registration counter when a student RSVPs. */
     public void addRegistration() {
         regCount++;
+    }
+
+    /** Decrements registration counter when a registration is removed. */
+    public void removeRegistration() {
+        if (regCount > 0) {
+            regCount--;
+        }
     }
 
     public String getId() {
@@ -87,7 +109,7 @@ public class Event implements FileRecord {
         this.capacity = capacity;
     }
 
-    public void setPoints(int pointsAwarded) {
+    public void setPointsAwarded(int pointsAwarded) {
         this.pointsAwarded = pointsAwarded;
     }
 
@@ -97,15 +119,28 @@ public class Event implements FileRecord {
                 + "|" + capacity + "|" + regCount + "|" + pointsAwarded;
     }
 
-    /** Rebuilds an event from one line of events.txt, or null when the line is malformed. */
+    /**
+     * Reconstructs an Event from one line of events.txt.
+     *
+     * @param line pipe-delimited record line
+     * @return parsed Event, or null if malformed
+     */
     public static Event fromFileString(String line) {
         String[] parts = line.split("\\|");
         if (parts.length < 8) {
             return null;
         }
         try {
-            return new Event(parts[0], parts[1], parts[2], parts[3], parts[4],
-                    Integer.parseInt(parts[5]), Integer.parseInt(parts[6]), Integer.parseInt(parts[7]));
+            return new Event(
+                    parts[0].trim(),
+                    parts[1].trim(),
+                    parts[2].trim(),
+                    parts[3].trim(),
+                    parts[4].trim(),
+                    Integer.parseInt(parts[5].trim()),
+                    Integer.parseInt(parts[6].trim()),
+                    Integer.parseInt(parts[7].trim())
+            );
         } catch (NumberFormatException e) {
             return null;
         }

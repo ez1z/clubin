@@ -1,11 +1,13 @@
+package clubhub.model;
+
 /**
- * A check-in record: proof that a member attended an event.
- * Stored in attendance.txt as memberId|eventId|date.
+ * Verified attendance record proving a member checked in to an event.
+ * Stored in attendance.txt as: memberId|eventId|date
  */
 public class Attendance implements FileRecord {
-    private String memberId;
-    private String eventId;
-    private String date; // yyyy-mm-dd
+    private final String memberId;
+    private final String eventId;
+    private final String date; // ISO yyyy-mm-dd
 
     public Attendance(String memberId, String eventId, String date) {
         this.memberId = memberId;
@@ -30,12 +32,12 @@ public class Attendance implements FileRecord {
         return memberId + "|" + eventId + "|" + date;
     }
 
-    /** Rebuilds an attendance record from one line of attendance.txt. */
+    /** Reconstructs an Attendance record from one line of attendance.txt. */
     public static Attendance fromFileString(String line) {
         String[] parts = line.split("\\|");
         if (parts.length < 3) {
             return null;
         }
-        return new Attendance(parts[0], parts[1], parts[2]);
+        return new Attendance(parts[0].trim(), parts[1].trim(), parts[2].trim());
     }
 }

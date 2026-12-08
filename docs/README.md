@@ -1,10 +1,23 @@
-# ClubHub frontend — local demo
+# ClubHub Web Companion (`docs/`)
 
-Open index.html in a browser, or run `python -m http.server 8000` in this folder and visit http://localhost:8000. No dependencies.
+Static **University Editorial Almanac** frontend published via GitHub Pages.
+It mirrors the exact seed dataset, business rules, loyalty tiers, offline AI
+keyword fallback, and text report formats implemented in the graded Java
+console application (`src/clubhub/`).
 
-Demo accounts: student / 1234; admin / 4321. These are not real authentication. Local storage is shared demo state, not a multi-user database. Clear browser site data to reset. Do not enter real personal data.
+## Local preview
 
-Screens 1–7 follow the supplied wireframes; member card and admin forms are added based on the final plan. Blue styling is a proposed visual design. Demo includes joining, registration, member editing/deleting/renewal, event creation, attendance duplicate/expiry checks and text report downloads. No real payment, QR scanning, SQLite, or AI API is implemented. AI screen explicitly shows local fallback. The sample member count is illustrative; dashboard counts actual local member records.
+Open `docs/index.html` directly in a browser, or run any local static server
+inside `docs/` (for example `python -m http.server 8000`).
 
-## Java integration handoff
-The backend routes and schemas were not supplied. This frontend is standalone, not connected to Java. Agree on login/session, members, clubs, events, memberships, registration, attendance, recommendation and report endpoints with the backend developer. Replace the local data operations in app.js with fetch calls to those endpoints. Backend must enforce roles, validate inputs, persist TXT data, run AIHelper and log AI replies. Serve this folder via the Java server when integrated. Do not submit this alone as the complete FOP project; the Java console core is required. Confirm lecturer approval and AI assistance rules.
+## Demo accounts
+
+| Role | Username | PIN | Notes |
+|---|---|---|---|
+| Student | `student` | `1234` | Nurul Izzah — Gold tier (`M001`) |
+| Student | `aisyah` | `2345` | Aisyah Rahman — Expiring within 30 days (`M002`) |
+| Admin | `admin` | `4321` | Full Operations Desk & Report Export |
+
+> **Note:** The graded WIX1002 / FOP Hackathon deliverable is the Java console
+> core in `src/clubhub/`, which persists all data to pipe-delimited `.txt`
+> files and connects to ILMUCode via `AIHelper.ask(String)` and `config.txt`.

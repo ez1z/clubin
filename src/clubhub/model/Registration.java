@@ -1,10 +1,12 @@
+package clubhub.model;
+
 /**
- * A member's registration for an event.
- * Stored in registrations.txt as memberId|eventId.
+ * Junction record representing a member's RSVP for an upcoming event.
+ * Stored in registrations.txt as: memberId|eventId
  */
 public class Registration implements FileRecord {
-    private String memberId;
-    private String eventId;
+    private final String memberId;
+    private final String eventId;
 
     public Registration(String memberId, String eventId) {
         this.memberId = memberId;
@@ -24,12 +26,12 @@ public class Registration implements FileRecord {
         return memberId + "|" + eventId;
     }
 
-    /** Rebuilds a registration from one line of registrations.txt. */
+    /** Reconstructs a Registration from one line of registrations.txt. */
     public static Registration fromFileString(String line) {
         String[] parts = line.split("\\|");
         if (parts.length < 2) {
             return null;
         }
-        return new Registration(parts[0], parts[1]);
+        return new Registration(parts[0].trim(), parts[1].trim());
     }
 }

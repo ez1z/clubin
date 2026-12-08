@@ -1,10 +1,12 @@
+package clubhub.model;
+
 /**
- * Link between a member and a club they joined.
- * Stored in memberships.txt as memberId|clubId.
+ * Junction record linking a Member to a Club they have joined.
+ * Stored in memberships.txt as: memberId|clubId
  */
 public class Membership implements FileRecord {
-    private String memberId;
-    private String clubId;
+    private final String memberId;
+    private final String clubId;
 
     public Membership(String memberId, String clubId) {
         this.memberId = memberId;
@@ -24,12 +26,12 @@ public class Membership implements FileRecord {
         return memberId + "|" + clubId;
     }
 
-    /** Rebuilds a membership from one line of memberships.txt. */
+    /** Reconstructs a Membership from one line of memberships.txt. */
     public static Membership fromFileString(String line) {
         String[] parts = line.split("\\|");
         if (parts.length < 2) {
             return null;
         }
-        return new Membership(parts[0], parts[1]);
+        return new Membership(parts[0].trim(), parts[1].trim());
     }
 }
