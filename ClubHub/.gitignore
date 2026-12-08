@@ -1,0 +1,7 @@
+# API key - never commit
+.env
+
+# Compiled classes and runtime data
+build/
+data/
+reports/

@@ -1,0 +1,14 @@
+# API key - never commit
+.env
+
+# Compiled classes and runtime data
+build/
+data/
+reports/
+
+# Frontend scratch
+extracted/
+
+# OS noise
+Thumbs.db
+.DS_Store
