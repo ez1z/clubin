@@ -4,13 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ClubHub — Campus Society Almanac</title>
-  <meta name="description" content="ClubHub campus club &amp; society management system — WIX1002 / FOP Hackathon web companion.">
+  <meta name="description" content="ClubHub campus club &amp; society management system — self-registration, events, loyalty tiers, AI advisor, and operations desk.">
+  <meta name="theme-color" content="#12264a">
+  <meta property="og:title" content="ClubHub — Campus Society Almanac">
+  <meta property="og:description" content="Discover Universiti Malaya student societies, sign up for a digital member pass, RSVP for events, and consult the AI Club Advisor.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://ez1z.github.io/clubin/assets/clubhub-logo.png">
   <link rel="icon" type="image/png" href="assets/clubhub-logo.png">
   <link rel="apple-touch-icon" href="assets/clubhub-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <div class="shell">
@@ -32,7 +37,11 @@
       <nav class="subnav" id="subnav" aria-label="Primary navigation"></nav>
     </header>
 
-    <main id="app" class="main-stage"></main>
+    <main id="app" class="main-stage">
+      <noscript>
+        <p style="padding:24px;font-family:sans-serif">JavaScript is required to run the ClubHub web companion. You can still run the Java console core locally via <code>java -jar dist/clubhub.jar</code>.</p>
+      </noscript>
+    </main>
 
     <footer class="colophon">
       <div class="colophon-inner">
@@ -74,7 +83,7 @@
   <!-- Subtle Status Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="data.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="data.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

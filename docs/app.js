@@ -10,6 +10,7 @@
   function createInitialUiState() {
     return {
       loginAttempts: Data.loadAttempts(),
+      authMode: 'login',
       selectedDemoUser: '',
       clubQuery: '',
       clubCategory: 'All',
@@ -420,6 +421,7 @@
   function renderLogin() {
     const totalUpcoming = store.events.filter((e) => e.date >= Data.todayIso()).length;
     const locked = uiState.loginAttempts >= 3;
+    const isSignup = uiState.authMode === 'signup';
     const demoAccounts = [
       { user: 'student', pin: '1234', tag: 'Gold' },
       { user: 'aisyah', pin: '2345', tag: 'Expiring' },
@@ -466,60 +468,136 @@
         </div>
 
         <div class="login-card">
-          <span class="kicker">Member &amp; Officer Access</span>
-          <h2>Sign in to ClubHub</h2>
-          <p class="subtitle">Authenticate with your demo handle and PIN (3-attempt guard).</p>
-          <form id="loginForm" novalidate>
-            <div class="field">
-              <label class="field-label" for="loginUsername">
-                <span>Username</span>
-                <span class="field-hint">Student or Officer</span>
-              </label>
-              <div class="input-wrap">
-                <span class="input-icon">${ICONS.user}</span>
-                <input id="loginUsername" name="username" type="text" class="input-with-icon" autocomplete="username" placeholder="e.g. student or admin" ${locked ? 'disabled' : ''} required>
+          <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+            <button type="button" role="tab" aria-selected="${!isSignup}" class="${!isSignup ? 'btn-sm' : 'btn-outline btn-sm'}" data-action="auth-mode" data-id="login">Sign In</button>
+            <button type="button" role="tab" aria-selected="${isSignup}" class="${isSignup ? 'btn-sm' : 'btn-outline btn-sm'}" data-action="auth-mode" data-id="signup">Create Account</button>
+          </div>
+          ${isSignup ? `
+            <span class="kicker">New Student Registration</span>
+            <h2>Join ClubHub</h2>
+            <p class="subtitle">Register with your UM SiswaMail to get an instant digital member pass.</p>
+            <form id="signupForm" novalidate>
+              <div class="field">
+                <label class="field-label" for="signupFullName">
+                  <span>Full Name</span>
+                  <span class="field-hint">As on student card</span>
+                </label>
+                <div class="input-wrap">
+                  <span class="input-icon">${ICONS.user}</span>
+                  <input id="signupFullName" name="fullName" type="text" class="input-with-icon" autocomplete="name" placeholder="e.g. Siti Nurhaliza" maxlength="60" required>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="signupEmail">
+                  <span>UM Student Email</span>
+                  <span class="field-hint">@siswa.um.edu.my</span>
+                </label>
+                <div class="input-wrap">
+                  <span class="input-icon">${ICONS.mail}</span>
+                  <input id="signupEmail" name="email" type="email" class="input-with-icon" autocomplete="email" placeholder="yourname@siswa.um.edu.my" required>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="signupUsername">
+                  <span>Username</span>
+                  <span class="field-hint">3-20 letters, digits, or _</span>
+                </label>
+                <div class="input-wrap">
+                  <span class="input-icon">${ICONS.user}</span>
+                  <input id="signupUsername" name="signupUser" type="text" class="input-with-icon" autocomplete="username" placeholder="e.g. sitinur" maxlength="20" required>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="signupPin">
+                  <span>4-Digit PIN</span>
+                  <span class="field-hint">Avoid 1111 / 0000</span>
+                </label>
+                ${renderPinControl({
+                  id: 'signupPin',
+                  name: 'signupPin',
+                  placeholder: 'Choose 4-digit PIN',
+                  autocomplete: 'new-password',
+                  maxlength: 4,
+                  required: true
+                })}
+              </div>
+              <div class="field">
+                <label class="field-label" for="signupPinConfirm">
+                  <span>Confirm PIN</span>
+                  <span class="field-hint">Re-enter 4 digits</span>
+                </label>
+                ${renderPinControl({
+                  id: 'signupPinConfirm',
+                  name: 'signupPinConfirm',
+                  placeholder: 'Confirm 4-digit PIN',
+                  autocomplete: 'new-password',
+                  maxlength: 4,
+                  required: true
+                })}
+              </div>
+              <p class="auth-hint">New members start at Bronze tier with a 12-month membership. On this web demo, accounts are stored in this browser.</p>
+              <button type="submit" style="width:100%;margin-top:6px">Create Account</button>
+              <p id="signupError" class="form-error" role="alert"></p>
+            </form>
+          ` : `
+            <span class="kicker">Member &amp; Officer Access</span>
+            <h2>Sign in to ClubHub</h2>
+            <p class="subtitle">Sign in with your ClubHub username and PIN (3-attempt guard).</p>
+            <form id="loginForm" novalidate>
+              <div class="field">
+                <label class="field-label" for="loginUsername">
+                  <span>Username</span>
+                  <span class="field-hint">Student or Officer</span>
+                </label>
+                <div class="input-wrap">
+                  <span class="input-icon">${ICONS.user}</span>
+                  <input id="loginUsername" name="username" type="text" class="input-with-icon" autocomplete="username" placeholder="e.g. student or admin" ${locked ? 'disabled' : ''} required>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="loginPin">
+                  <span>PIN</span>
+                  <span class="field-hint">4-digit code</span>
+                </label>
+                ${renderPinControl({
+                  id: 'loginPin',
+                  name: 'pin',
+                  placeholder: 'Enter 4-digit PIN',
+                  disabled: locked,
+                  autocomplete: 'current-password',
+                  maxlength: 4,
+                  required: true
+                })}
+              </div>
+              <button type="submit" style="width:100%;margin-top:6px" ${locked ? 'disabled' : ''}>Enter Portal</button>
+              <p id="loginError" class="form-error" role="alert">${locked ? 'Maximum 3 login attempts reached. Use Reset Demo below to unlock.' : ''}</p>
+            </form>
+            <div class="auth-switch">
+              <button type="button" class="btn-ghost btn-sm" data-action="auth-mode" data-id="signup">New to ClubHub? Create an account</button>
+            </div>
+
+            <div class="demo-pills">
+              <div class="demo-pills-header">
+                <span class="demo-pills-title">Quick-fill demo accounts</span>
+                <button type="button" class="btn-ghost btn-sm" data-action="reset-demo" style="padding:4px 9px;font-size:0.72rem">Reset Demo</button>
+              </div>
+              <div class="demo-pill-row">
+                ${demoAccounts.map((acc) => `
+                  <button
+                    type="button"
+                    class="demo-pill ${uiState.selectedDemoUser === acc.user ? 'is-selected' : ''}"
+                    data-action="fill-login"
+                    data-user="${esc(acc.user)}"
+                    data-pin="${esc(acc.pin)}"
+                    ${locked ? 'disabled title="Reset Demo to unlock login"' : ''}
+                  >
+                    <span>${esc(acc.user)} / ${esc(acc.pin)}</span>
+                    <span class="demo-pill-tag">${esc(acc.tag)}</span>
+                  </button>
+                `).join('')}
               </div>
             </div>
-            <div class="field">
-              <label class="field-label" for="loginPin">
-                <span>PIN</span>
-                <span class="field-hint">4-digit code</span>
-              </label>
-              ${renderPinControl({
-                id: 'loginPin',
-                name: 'pin',
-                placeholder: 'Enter 4-digit PIN',
-                disabled: locked,
-                autocomplete: 'current-password',
-                maxlength: 4,
-                required: true
-              })}
-            </div>
-            <button type="submit" style="width:100%;margin-top:6px" ${locked ? 'disabled' : ''}>Enter Portal</button>
-            <p id="loginError" class="form-error" role="alert">${locked ? 'Maximum 3 login attempts reached. Use Reset Demo below to unlock.' : ''}</p>
-          </form>
-
-          <div class="demo-pills">
-            <div class="demo-pills-header">
-              <span class="demo-pills-title">Quick-fill demo accounts</span>
-              <button type="button" class="btn-ghost btn-sm" data-action="reset-demo" style="padding:4px 9px;font-size:0.72rem">Reset Demo</button>
-            </div>
-            <div class="demo-pill-row">
-              ${demoAccounts.map((acc) => `
-                <button
-                  type="button"
-                  class="demo-pill ${uiState.selectedDemoUser === acc.user ? 'is-selected' : ''}"
-                  data-action="fill-login"
-                  data-user="${esc(acc.user)}"
-                  data-pin="${esc(acc.pin)}"
-                  ${locked ? 'disabled title="Reset Demo to unlock login"' : ''}
-                >
-                  <span>${esc(acc.user)} / ${esc(acc.pin)}</span>
-                  <span class="demo-pill-tag">${esc(acc.tag)}</span>
-                </button>
-              `).join('')}
-            </div>
-          </div>
+          `}
         </div>
       </section>
     `;
@@ -1820,6 +1898,15 @@
       return;
     }
 
+    if (action === 'auth-mode') {
+      uiState.authMode = id === 'signup' ? 'signup' : 'login';
+      render();
+      const focusId = uiState.authMode === 'signup' ? 'signupFullName' : 'loginUsername';
+      const focusEl = document.getElementById(focusId);
+      if (focusEl && !focusEl.disabled) focusEl.focus();
+      return;
+    }
+
     if (action === 'fill-login') {
       const u = document.getElementById('loginUsername');
       const p = document.getElementById('loginPin');
@@ -2136,7 +2223,7 @@
         return;
       }
       const found = store.users.find(
-        (u) => u.username.toLowerCase() === username.toLowerCase() && u.pin === pin
+        (u) => u.username.toLowerCase() === username.toLowerCase() && Data.verifyPin(pin, u.pinHash)
       );
       if (found) {
         user = { username: found.username, role: found.role, memberId: found.memberId };
@@ -2155,6 +2242,35 @@
         return;
       }
       setFormError(form, `Invalid credentials. ${3 - uiState.loginAttempts} attempt(s) remaining.`, 'pin');
+      return;
+    }
+
+    if (formId === 'signupForm') {
+      const res = Data.registerStudent(store, {
+        fullName: raw.fullName,
+        email: raw.email,
+        username: raw.signupUser,
+        pin: raw.signupPin,
+        pinConfirm: raw.signupPinConfirm
+      });
+      if (!res.ok) {
+        setFormError(form, res.error, res.field);
+        return;
+      }
+      persist();
+      user = {
+        username: res.account.username,
+        role: res.account.role,
+        memberId: res.account.memberId
+      };
+      uiState.authMode = 'login';
+      uiState.loginAttempts = 0;
+      uiState.selectedDemoUser = '';
+      Data.saveAttempts(0);
+      Data.saveSession(user);
+      location.hash = defaultRoute();
+      notify(`Welcome to ClubHub, ${res.member.name}! Member ID ${res.member.id}.`);
+      render();
       return;
     }
 
@@ -2227,7 +2343,7 @@
         const newMember = { id: newId, name, email, points, expiry };
         store.members.push(newMember);
         if (loginUser) {
-          store.users.push({ username: loginUser, pin: loginPin, role: 'student', memberId: newId });
+          store.users.push({ username: loginUser, pinHash: Data.hashPin(loginPin), role: 'student', memberId: newId });
         }
         persist();
         notify(`Created member ${newMember.id}${loginUser ? ` (login: ${loginUser})` : ''}.`);

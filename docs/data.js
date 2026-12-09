@@ -5,7 +5,7 @@
  *
  * Mirrors the exact seed records, loyalty thresholds, validation rules,
  * report formats, and offline AI fallback implemented in the Java console core
- * (`src/clubhub/storage/DataStore.java`, `ClubService.java`, `ReportService.java`).
+ * (`src/storage/DataStore.java`, `ClubService.java`, `ReportService.java`).
  */
 window.ClubHubData = (() => {
   const STORAGE_KEY = 'clubhub-almanac-v3';
@@ -14,15 +14,140 @@ window.ClubHubData = (() => {
   const SILVER_THRESHOLD = 50;
   const GOLD_THRESHOLD = 150;
 
+  // ---------- Salted SHA-256 PIN Hashing (matches Java PinHasher) ----------
+
+  const SHA256_K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+
+  function rotr(x, n) {
+    return (x >>> n) | (x << (32 - n));
+  }
+
+  function sha256Hex(str) {
+    const bytes = new TextEncoder().encode(String(str ?? ''));
+    const bitLen = bytes.length * 8;
+    const totalLen = Math.ceil((bytes.length + 9) / 64) * 64;
+    const padded = new Uint8Array(totalLen);
+    padded.set(bytes);
+    padded[bytes.length] = 0x80;
+    const view = new DataView(padded.buffer);
+    view.setUint32(totalLen - 8, Math.floor(bitLen / 0x100000000), false);
+    view.setUint32(totalLen - 4, bitLen >>> 0, false);
+
+    let h0 = 0x6a09e667;
+    let h1 = 0xbb67ae85;
+    let h2 = 0x3c6ef372;
+    let h3 = 0xa54ff53a;
+    let h4 = 0x510e527f;
+    let h5 = 0x9b05688c;
+    let h6 = 0x1f83d9ab;
+    let h7 = 0x5be0cd19;
+
+    const w = new Uint32Array(64);
+    for (let offset = 0; offset < totalLen; offset += 64) {
+      for (let i = 0; i < 16; i++) {
+        w[i] = view.getUint32(offset + i * 4, false);
+      }
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+
+      let a = h0;
+      let b = h1;
+      let c = h2;
+      let d = h3;
+      let e = h4;
+      let f = h5;
+      let g = h6;
+      let h = h7;
+
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const temp1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const temp2 = (S0 + maj) >>> 0;
+
+        h = g;
+        g = f;
+        f = e;
+        e = (d + temp1) >>> 0;
+        d = c;
+        c = b;
+        b = a;
+        a = (temp1 + temp2) >>> 0;
+      }
+
+      h0 = (h0 + a) >>> 0;
+      h1 = (h1 + b) >>> 0;
+      h2 = (h2 + c) >>> 0;
+      h3 = (h3 + d) >>> 0;
+      h4 = (h4 + e) >>> 0;
+      h5 = (h5 + f) >>> 0;
+      h6 = (h6 + g) >>> 0;
+      h7 = (h7 + h) >>> 0;
+    }
+
+    return [h0, h1, h2, h3, h4, h5, h6, h7]
+      .map((x) => x.toString(16).padStart(8, '0'))
+      .join('');
+  }
+
+  function randomSaltHex() {
+    const bytes = new Uint8Array(16);
+    const cryptoObj = globalThis.crypto || (typeof window !== 'undefined' ? window.crypto : null);
+    if (!cryptoObj || typeof cryptoObj.getRandomValues !== 'function') {
+      throw new Error('Secure random generator unavailable.');
+    }
+    cryptoObj.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function hashPin(pin, salt = randomSaltHex()) {
+    return `sha256$${salt}$${sha256Hex(`${salt}:${pin}`)}`;
+  }
+
+  function isHashedPin(stored) {
+    if (typeof stored !== 'string' || !stored.startsWith('sha256$')) return false;
+    const parts = stored.split('$');
+    return parts.length === 3 && Boolean(parts[1]) && Boolean(parts[2]);
+  }
+
+  function verifyPin(pin, stored) {
+    if (typeof pin !== 'string' || typeof stored !== 'string') return false;
+    if (isHashedPin(stored)) {
+      const parts = stored.split('$');
+      const computed = hashPin(pin, parts[1]);
+      if (computed.length !== stored.length) return false;
+      let diff = 0;
+      for (let i = 0; i < computed.length; i++) {
+        diff |= computed.charCodeAt(i) ^ stored.charCodeAt(i);
+      }
+      return diff === 0;
+    }
+    return stored === pin;
+  }
+
   function createSeed() {
     return {
       seq: { member: 4, club: 6, event: 6 },
       users: [
-        { username: 'student', pin: '1234', role: 'student', memberId: 'M001' },
-        { username: 'aisyah', pin: '2345', role: 'student', memberId: 'M002' },
-        { username: 'weijian', pin: '3456', role: 'student', memberId: 'M003' },
-        { username: 'arjun', pin: '5678', role: 'student', memberId: 'M004' },
-        { username: 'admin', pin: '4321', role: 'admin', memberId: '-' }
+        { username: 'student', pinHash: hashPin('1234'), role: 'student', memberId: 'M001' },
+        { username: 'aisyah', pinHash: hashPin('2345'), role: 'student', memberId: 'M002' },
+        { username: 'weijian', pinHash: hashPin('3456'), role: 'student', memberId: 'M003' },
+        { username: 'arjun', pinHash: hashPin('5678'), role: 'student', memberId: 'M004' },
+        { username: 'admin', pinHash: hashPin('4321'), role: 'admin', memberId: '-' }
       ],
       members: [
         { id: 'M001', name: 'Nurul Izzah', email: 'izzah@siswa.um.edu.my', points: 165, expiry: '2027-12-31' },
@@ -194,6 +319,15 @@ window.ClubHubData = (() => {
       ev.regCount = store.registrations.filter((r) => r.eventId === ev.id).length;
     }
 
+    for (const u of store.users) {
+      if (u && !isHashedPin(u.pinHash)) {
+        u.pinHash = hashPin(String(u.pinHash ?? u.pin ?? ''));
+      }
+      if (u && 'pin' in u) {
+        delete u.pin;
+      }
+    }
+
     if (!store.seq || typeof store.seq !== 'object') {
       store.seq = { member: 0, club: 0, event: 0 };
     }
@@ -218,7 +352,12 @@ window.ClubHubData = (() => {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (isValidStore(parsed)) {
-          return reconcileStore(parsed);
+          const needsMigration = parsed.users.some((u) => !u || !isHashedPin(u.pinHash) || 'pin' in u);
+          const reconciled = reconcileStore(parsed);
+          if (needsMigration) {
+            save(reconciled);
+          }
+          return reconciled;
         }
       }
     } catch {
@@ -332,6 +471,115 @@ window.ClubHubData = (() => {
     const nextNum = (store.seq[kind] || 0) + 1;
     store.seq[kind] = nextNum;
     return prefix + String(nextNum).padStart(padLen, '0');
+  }
+
+  // ---------- Student Sign-Up Validators & Registration ----------
+
+  function isFourDigitPin(pin) {
+    return /^\d{4}$/.test(String(pin ?? '').trim());
+  }
+
+  function isWeakPin(pin) {
+    return /^(\d)\1{3}$/.test(String(pin ?? '').trim());
+  }
+
+  function isValidUsername(username) {
+    return /^[A-Za-z][A-Za-z0-9_]{2,19}$/.test(String(username ?? '').trim());
+  }
+
+  function isUmStudentEmail(email) {
+    return /^[a-z0-9._-]+@siswa\.um\.edu\.my$/.test(String(email ?? '').trim().toLowerCase());
+  }
+
+  function isValidFullName(name) {
+    const clean = String(name ?? '').trim();
+    return clean.length >= 2 && clean.length <= 60 && !/\|/.test(clean) && /\p{L}/u.test(clean);
+  }
+
+  function registerStudent(store, { fullName, email, username, pin, pinConfirm }) {
+    const cleanName = String(fullName ?? '').trim();
+    if (!isValidFullName(cleanName)) {
+      return {
+        ok: false,
+        field: 'fullName',
+        error: 'Full name must be 2-60 characters and contain at least one letter.'
+      };
+    }
+
+    const cleanEmail = String(email ?? '').trim().toLowerCase();
+    if (!isUmStudentEmail(cleanEmail)) {
+      return {
+        ok: false,
+        field: 'email',
+        error: 'Please enter a valid UM student email ending in @siswa.um.edu.my.'
+      };
+    }
+    if (store.members.some((m) => m.email.toLowerCase() === cleanEmail)) {
+      return {
+        ok: false,
+        field: 'email',
+        error: `Email "${cleanEmail}" is already registered.`
+      };
+    }
+
+    const cleanUser = String(username ?? '').trim();
+    if (!isValidUsername(cleanUser)) {
+      return {
+        ok: false,
+        field: 'signupUser',
+        error: 'Username must be 3-20 characters, start with a letter, and use only letters, digits, or _.'
+      };
+    }
+    if (store.users.some((u) => u.username.toLowerCase() === cleanUser.toLowerCase())) {
+      return {
+        ok: false,
+        field: 'signupUser',
+        error: `Username "${cleanUser}" is already taken.`
+      };
+    }
+
+    const cleanPin = String(pin ?? '').trim();
+    if (!isFourDigitPin(cleanPin)) {
+      return {
+        ok: false,
+        field: 'signupPin',
+        error: 'PIN must be a 4-digit number.'
+      };
+    }
+    if (isWeakPin(cleanPin)) {
+      return {
+        ok: false,
+        field: 'signupPin',
+        error: 'Please choose a stronger PIN (avoid 4 identical digits like 1111).'
+      };
+    }
+
+    const cleanConfirm = String(pinConfirm ?? '').trim();
+    if (cleanPin !== cleanConfirm) {
+      return {
+        ok: false,
+        field: 'signupPinConfirm',
+        error: 'PINs do not match.'
+      };
+    }
+
+    const id = allocateId(store, 'member', 'M', 3);
+    const member = {
+      id,
+      name: cleanName,
+      email: cleanEmail,
+      points: 0,
+      expiry: addOneYearIso(todayIso())
+    };
+    const account = {
+      username: cleanUser,
+      pinHash: hashPin(cleanPin),
+      role: 'student',
+      memberId: id
+    };
+    store.members.push(member);
+    store.users.push(account);
+    return { ok: true, member, account };
   }
 
   const STOP_WORDS = new Set([
@@ -530,6 +778,16 @@ window.ClubHubData = (() => {
     todayIso,
     plusDaysIso,
     addOneYearIso,
+    sha256Hex,
+    hashPin,
+    isHashedPin,
+    verifyPin,
+    isFourDigitPin,
+    isWeakPin,
+    isValidUsername,
+    isUmStudentEmail,
+    isValidFullName,
+    registerStudent,
     load,
     save,
     reset,
