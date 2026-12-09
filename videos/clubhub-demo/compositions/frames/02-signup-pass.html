@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Instrument Serif";
+          src: url("assets/fonts/instrument-serif-400.woff2") format("woff2");
+          font-weight: 400;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Instrument Serif";
+          src: url("assets/fonts/instrument-serif-400-italic.woff2") format("woff2");
+          font-weight: 400;
+          font-style: italic;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-500.woff2") format("woff2");
+          font-weight: 500;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-600.woff2") format("woff2");
+          font-weight: 600;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-700.woff2") format("woff2");
+          font-weight: 700;
+          font-style: normal;
+        }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          overflow: hidden;
+          background: #f6f3ec;
+          color: #141923;
+          font-family: "Plus Jakarta Sans", sans-serif;
+        }
+
+        .f2-bg {
+          position: absolute;
+          inset: -60px;
+          background:
+            radial-gradient(circle at 84% 12%, rgba(182, 138, 46, 0.22), rgba(182, 138, 46, 0) 45%),
+            radial-gradient(circle at 12% 88%, rgba(18, 38, 74, 0.16), rgba(18, 38, 74, 0) 48%),
+            #f6f3ec;
+        }
+
+        .f2-frame-rule {
+          position: absolute;
+          inset: 48px;
+          border: 2px solid #dfd8ca;
+          border-radius: 28px;
+          pointer-events: none;
+        }
+
+        .f2-stage {
+          position: absolute;
+          inset: 0;
+          padding: 82px 76px;
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-start;
+          gap: 36px;
+        }
+
+        .f2-topbar {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding-bottom: 20px;
+          border-bottom: 2px solid #dfd8ca;
+        }
+
+        .f2-kicker {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: #965710;
+        }
+
+        .f2-folio {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          color: #3f4756;
+        }
+
+        .f2-headline {
+          font-family: "Instrument Serif", serif;
+          font-size: 82px;
+          line-height: 1.04;
+          letter-spacing: -0.02em;
+          color: #141923;
+          margin-top: 22px;
+        }
+
+        .f2-sub {
+          font-size: 27px;
+          font-weight: 500;
+          line-height: 1.4;
+          color: #3f4756;
+          margin-top: 14px;
+        }
+
+        .f2-headline em {
+          font-style: italic;
+          color: #12264a;
+        }
+
+        .f2-form-card {
+          background: #ffffff;
+          border: 2px solid #dfd8ca;
+          border-radius: 26px;
+          padding: 36px 40px;
+          box-shadow: 0 18px 48px rgba(18, 38, 74, 0.09);
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        }
+
+        .f2-tabs {
+          display: flex;
+          gap: 28px;
+          border-bottom: 2px solid #ede8dc;
+          padding-bottom: 14px;
+        }
+
+        .f2-tab {
+          font-size: 25px;
+          font-weight: 700;
+          color: #68707e;
+        }
+
+        .f2-tab.active {
+          color: #12264a;
+          border-bottom: 4px solid #b68a2e;
+          padding-bottom: 10px;
+          margin-bottom: -16px;
+        }
+
+        .f2-row-2 {
+          display: grid;
+          grid-template-columns: 1.15fr 0.85fr;
+          gap: 18px;
+        }
+
+        .f2-field {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .f2-label {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 20px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          color: #3f4756;
+        }
+
+        .f2-input {
+          background: #faf8f3;
+          border: 2px solid #c4bba8;
+          border-radius: 14px;
+          padding: 16px 20px;
+          font-size: 26px;
+          font-weight: 600;
+          color: #141923;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        .f2-valid-pill {
+          display: inline-block;
+          background: #e4f1ea;
+          color: #1d6344;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 20px;
+          font-weight: 700;
+          padding: 6px 14px;
+          border-radius: 999px;
+        }
+
+        .f2-btn-row {
+          position: relative;
+          margin-top: 4px;
+        }
+
+        .f2-submit {
+          width: 100%;
+          background: #12264a;
+          color: #faf8f3;
+          border-radius: 16px;
+          padding: 20px 28px;
+          font-size: 27px;
+          font-weight: 700;
+          text-align: center;
+          border: 2px solid #12264a;
+        }
+
+        .f2-ripple {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          width: 96px;
+          height: 96px;
+          margin-left: -48px;
+          margin-top: -48px;
+          border-radius: 50%;
+          border: 3px solid #d4aa4f;
+          opacity: 0;
+          pointer-events: none;
+        }
+
+        .f2-pass-card {
+          background:
+            radial-gradient(circle at 86% 18%, rgba(212, 170, 79, 0.26), rgba(212, 170, 79, 0) 52%),
+            #12264a;
+          border: 3px solid #b68a2e;
+          border-radius: 28px;
+          padding: 44px 44px;
+          color: #faf8f3;
+          box-shadow: 0 24px 60px rgba(11, 25, 51, 0.24);
+          display: flex;
+          flex-direction: column;
+          gap: 28px;
+          margin-top: auto;
+        }
+
+        .f2-pass-top {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        .f2-pass-brand {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+        }
+
+        .f2-pass-crest {
+          width: 54px;
+          height: 54px;
+          border-radius: 14px;
+          background: rgba(250, 248, 243, 0.14);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .f2-pass-crest img {
+          width: 38px;
+          height: 38px;
+          object-fit: contain;
+        }
+
+        .f2-pass-org {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 21px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          color: #f6eedb;
+          text-transform: uppercase;
+        }
+
+        .f2-tier-pill {
+          background: #f6eedb;
+          color: #141923;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 21px;
+          font-weight: 700;
+          padding: 10px 20px;
+          border-radius: 999px;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+        }
+
+        .f2-pass-name {
+          font-family: "Instrument Serif", serif;
+          font-size: 58px;
+          line-height: 1.02;
+          color: #ffffff;
+        }
+
+        .f2-pass-email {
+          font-size: 25px;
+          font-weight: 500;
+          color: #e8edf6;
+          margin-top: -12px;
+        }
+
+        .f2-pass-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 18px;
+          padding-top: 20px;
+          border-top: 2px solid rgba(250, 248, 243, 0.18);
+        }
+
+        .f2-meta-lbl {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 20px;
+          color: #d4aa4f;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+        }
+
+        .f2-meta-val {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 30px;
+          font-weight: 700;
+          color: #ffffff;
+          margin-top: 6px;
+        }
+
+        .f2-prog-track {
+          height: 14px;
+          background: rgba(250, 248, 243, 0.16);
+          border-radius: 999px;
+          overflow: hidden;
+        }
+
+        .f2-prog-fill {
+          width: 24%;
+          height: 100%;
+          background: #d4aa4f;
+          border-radius: 999px;
+          transform-origin: left center;
+        }
+
+        .f2-pass-status-row {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 21px;
+          color: #e8edf6;
+        }
+
+        .f2-active-badge {
+          display: inline-block;
+          background: #e4f1ea;
+          color: #1d6344;
+          padding: 8px 18px;
+          border-radius: 999px;
+          font-weight: 700;
+        }
+
+        .f2-cursor {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 48px;
+          height: 48px;
+          z-index: 50;
+          pointer-events: none;
+        }
+      </style>
+
+      <div data-hf-id="hf-xyel" id="root" data-composition-id="02-signup-pass" data-width="1080" data-height="1920" data-duration="8.5">
+        <div data-hf-id="hf-gd5x" class="f2-bg" id="f2-bg-orb" data-layout-ignore></div>
+        <div data-hf-id="hf-tstq" class="f2-frame-rule" data-layout-ignore></div>
+
+        <div data-hf-id="hf-bnq9" class="f2-stage">
+          <div data-hf-id="hf-qywp" id="f2-header">
+            <div data-hf-id="hf-9nzx" class="f2-topbar">
+              <span data-hf-id="hf-euzv" class="f2-kicker">Student Portal · Self-Registration</span>
+              <span data-hf-id="hf-fenu" class="f2-folio">02 / 08</span>
+            </div>
+            <h1 data-hf-id="hf-7a8d" class="f2-headline" id="f2-headline">
+              Sign up once. <em data-hf-id="hf-kv3d">Instant digital pass.</em>
+            </h1>
+            <p data-hf-id="hf-6vqa" class="f2-sub" id="f2-sub">
+              Self-register with your UM SiswaMail to unlock a 12-month campus society credential.
+            </p>
+          </div>
+
+          <div data-hf-id="hf-nauv" class="f2-form-card" id="f2-form">
+            <div data-hf-id="hf-vn5p" class="f2-tabs">
+              <span data-hf-id="hf-ir5p" class="f2-tab">Sign In</span>
+              <span data-hf-id="hf-ya90" class="f2-tab active">Create Account</span>
+            </div>
+
+            <div data-hf-id="hf-u3t6" class="f2-row-2">
+              <div data-hf-id="hf-yjnv" class="f2-field">
+                <span data-hf-id="hf-2gnw" class="f2-label">Full Name</span>
+                <div data-hf-id="hf-vym7" class="f2-input"><span data-hf-id="hf-olqv" id="f2-val-name">Siti Nurhaliza</span></div>
+              </div>
+              <div data-hf-id="hf-yesr" class="f2-field">
+                <span data-hf-id="hf-bn9v" class="f2-label">4-Digit PIN</span>
+                <div data-hf-id="hf-aygv" class="f2-input"><span data-hf-id="hf-kuju" id="f2-val-pin">• • • •</span></div>
+              </div>
+            </div>
+
+            <div data-hf-id="hf-y0hq" class="f2-field">
+              <span data-hf-id="hf-v59t" class="f2-label">UM Student Email</span>
+              <div data-hf-id="hf-ak5u" class="f2-input">
+                <span data-hf-id="hf-vo6y" id="f2-val-email">sitinur@siswa.um.edu.my</span>
+                <span data-hf-id="hf-kamm" class="f2-valid-pill" id="f2-siswamail">✓ SiswaMail</span>
+              </div>
+            </div>
+
+            <div data-hf-id="hf-iq98" class="f2-btn-row">
+              <div data-hf-id="hf-sbhx" class="f2-submit" id="f2-cta">Create Account</div>
+              <div data-hf-id="hf-mnsz" class="f2-ripple" id="f2-rip1" data-layout-ignore></div>
+              <div data-hf-id="hf-bsbc" class="f2-ripple" id="f2-rip2" data-layout-ignore></div>
+            </div>
+          </div>
+
+          <div data-hf-id="hf-gohb" class="f2-pass-card" id="f2-pass">
+            <div data-hf-id="hf-tqos" class="f2-pass-top">
+              <div data-hf-id="hf-caei" class="f2-pass-brand">
+                <div data-hf-id="hf-swz4" class="f2-pass-crest">
+                  <img data-hf-id="hf-j20a" src="assets/clubhub-logo.png" alt="ClubHub crest" />
+                </div>
+                <span data-hf-id="hf-y2k7" class="f2-pass-org">Universiti Malaya · Pass</span>
+              </div>
+              <span data-hf-id="hf-8jwh" class="f2-tier-pill" id="f2-tier-pill">Bronze Tier</span>
+            </div>
+
+            <div data-hf-id="hf-pifd" class="f2-pass-name">Siti Nurhaliza</div>
+            <div data-hf-id="hf-rruc" class="f2-pass-email">sitinur@siswa.um.edu.my</div>
+
+            <div data-hf-id="hf-fuxn" class="f2-pass-grid">
+              <div data-hf-id="hf-unvw" id="f2-m1">
+                <div data-hf-id="hf-zine" class="f2-meta-lbl">Member ID</div>
+                <div data-hf-id="hf-q58i" class="f2-meta-val">M005</div>
+              </div>
+              <div data-hf-id="hf-3brr" id="f2-m2">
+                <div data-hf-id="hf-aur6" class="f2-meta-lbl">Loyalty Pts</div>
+                <div data-hf-id="hf-y601" class="f2-meta-val">0 pts</div>
+              </div>
+              <div data-hf-id="hf-zdnq" id="f2-m3">
+                <div data-hf-id="hf-3x8w" class="f2-meta-lbl">Valid Thru</div>
+                <div data-hf-id="hf-qrs7" class="f2-meta-val">2027-12</div>
+              </div>
+            </div>
+
+            <div data-hf-id="hf-x3uz" class="f2-prog-track"><div data-hf-id="hf-3naa" class="f2-prog-fill" id="f2-prog-fill"></div></div>
+            <div data-hf-id="hf-1x06" class="f2-pass-status-row">
+              <span data-hf-id="hf-x8s1" class="f2-active-badge" id="f2-active-badge">● ACTIVE PASS</span>
+              <span data-hf-id="hf-2itl">50 pts to Silver Tier</span>
+            </div>
+          </div>
+        </div>
+
+        <div data-hf-id="hf-ml5n" class="f2-cursor" id="f2-cursor" data-layout-ignore>
+          <svg data-hf-id="hf-dc68" viewBox="0 0 36 36" width="48" height="48" fill="none">
+            <path data-hf-id="hf-jzao"
+              d="M6 4L29 15.5L18.5 19.2L14.5 30L6 4Z"
+              fill="#12264A"
+              stroke="#FAF8F3"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+      </div>
+
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        const ctaEl = document.getElementById("f2-cta");
+
+        // Ambient glow
+        tl.fromTo("#f2-bg-orb", { scale: 1.0, y: -10 }, { scale: 1.06, y: 14, duration: 8, ease: "sine.inOut" }, 0);
+
+        // Header + Form entrance
+        tl.fromTo("#f2-header", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 0.05);
+        tl.fromTo("#f2-form", { y: 48, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: "power3.out" }, 0.35);
+
+        // Field values fill in sequentially
+        tl.fromTo("#f2-val-name", { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }, 0.95);
+        tl.fromTo("#f2-val-pin", { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }, 1.35);
+        tl.fromTo("#f2-val-email", { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }, 1.75);
+        tl.fromTo("#f2-siswamail", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "power3.out" }, 2.15);
+
+        // Cursor enters and clicks Create Account at 3.0s
+        tl.fromTo("#f2-cursor", { x: 880, y: 560, opacity: 0 }, { x: 540, y: 775, opacity: 1, duration: 0.75, ease: "power3.out" }, 2.15);
+        tl.to("#f2-cursor", { scale: 0.85, duration: 0.09, yoyo: true, repeat: 1, ease: "power2.in" }, 3.0);
+        tl.to("#f2-cta", { scale: 0.96, duration: 0.09, yoyo: true, repeat: 1, ease: "power2.in" }, 3.0);
+
+        // Dual Brass Gold click ripple
+        tl.fromTo("#f2-rip1", { scale: 0.2, opacity: 0.95 }, { scale: 3.4, opacity: 0, duration: 0.65, ease: "power2.out" }, 3.05);
+        tl.fromTo("#f2-rip2", { scale: 0.2, opacity: 0.8 }, { scale: 2.4, opacity: 0, duration: 0.55, ease: "power2.out" }, 3.14);
+
+        // Button mutates cleanly (seek-safe callback via timeline progress or text proxy)
+        const btnState = { issued: 0 };
+        tl.fromTo(
+          btnState,
+          { issued: 0 },
+          {
+            issued: 1,
+            duration: 0.05,
+            onUpdate: () => {
+              ctaEl.textContent = btnState.issued >= 0.5 ? "Create Account → Issued!" : "Create Account";
+            },
+          },
+          3.1
+        );
+
+        // Digital Member Pass springs in below!
+        tl.fromTo(
+          "#f2-pass",
+          { y: 90, opacity: 0, scale: 0.92 },
+          { y: 0, opacity: 1, scale: 1, duration: 0.75, ease: "power3.out" },
+          3.45
+        );
+        tl.fromTo("#f2-tier-pill", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "power3.out" }, 4.0);
+        tl.fromTo(["#f2-m1", "#f2-m2", "#f2-m3"], { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.12, ease: "power2.out" }, 4.25);
+
+        // Progress bar & Active Pass confirmation + cursor glide to pass
+        tl.fromTo("#f2-prog-fill", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "power3.out" }, 5.0);
+        tl.fromTo("#f2-active-badge", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "power3.out" }, 5.45);
+        tl.to("#f2-cursor", { x: 810, y: 1360, duration: 1.1, ease: "power2.inOut" }, 5.7);
+        tl.to("#f2-cursor", { x: 840, y: 1385, opacity: 0.85, duration: 1.0, ease: "sine.inOut" }, 6.85);
+
+        window.__timelines["02-signup-pass"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

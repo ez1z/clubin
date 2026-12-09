@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Instrument Serif";
+          src: url("assets/fonts/instrument-serif-400.woff2") format("woff2");
+          font-weight: 400;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Instrument Serif";
+          src: url("assets/fonts/instrument-serif-400-italic.woff2") format("woff2");
+          font-weight: 400;
+          font-style: italic;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-500.woff2") format("woff2");
+          font-weight: 500;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-600.woff2") format("woff2");
+          font-weight: 600;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-700.woff2") format("woff2");
+          font-weight: 700;
+          font-style: normal;
+        }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          overflow: hidden;
+          background: #f6f3ec;
+          color: #141923;
+          font-family: "Plus Jakarta Sans", sans-serif;
+        }
+
+        .f5-bg {
+          position: absolute;
+          inset: -60px;
+          background:
+            radial-gradient(circle at 22% 16%, rgba(182, 138, 46, 0.24), rgba(182, 138, 46, 0) 46%),
+            radial-gradient(circle at 82% 84%, rgba(18, 38, 74, 0.16), rgba(18, 38, 74, 0) 48%),
+            #f6f3ec;
+        }
+
+        .f5-frame-rule {
+          position: absolute;
+          inset: 48px;
+          border: 2px solid #dfd8ca;
+          border-radius: 28px;
+          pointer-events: none;
+        }
+
+        .f5-stage {
+          position: absolute;
+          inset: 0;
+          padding: 82px 76px;
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-start;
+          gap: 32px;
+        }
+
+        .f5-topbar {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding-bottom: 20px;
+          border-bottom: 2px solid #dfd8ca;
+        }
+
+        .f5-kicker {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: #965710;
+        }
+
+        .f5-folio {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          color: #3f4756;
+        }
+
+        .f5-headline {
+          font-family: "Instrument Serif", serif;
+          font-size: 78px;
+          line-height: 1.02;
+          letter-spacing: -0.02em;
+          color: #141923;
+          margin-top: 22px;
+        }
+
+        .f5-sub {
+          font-size: 27px;
+          font-weight: 500;
+          line-height: 1.4;
+          color: #3f4756;
+          margin-top: 14px;
+        }
+
+        .f5-headline em {
+          font-style: italic;
+          color: #12264a;
+        }
+
+        .f5-events-stack {
+          display: flex;
+          flex-direction: column;
+          gap: 26px;
+        }
+
+        .f5-event-card {
+          background: #ffffff;
+          border: 2px solid #dfd8ca;
+          border-radius: 28px;
+          padding: 34px 40px;
+          box-shadow: 0 20px 52px rgba(18, 38, 74, 0.09);
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        }
+
+        .f5-event-card.active {
+          border: 3px solid #b68a2e;
+        }
+
+        .f5-card-top {
+          display: flex;
+          gap: 26px;
+          align-items: flex-start;
+        }
+
+        .f5-stamp {
+          width: 114px;
+          height: 114px;
+          border-radius: 22px;
+          background: #12264a;
+          color: #faf8f3;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+
+        .f5-stamp-month {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          letter-spacing: 0.12em;
+          color: #d4aa4f;
+        }
+
+        .f5-stamp-day {
+          font-family: "Instrument Serif", serif;
+          font-size: 54px;
+          line-height: 0.95;
+          color: #ffffff;
+        }
+
+        .f5-info {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .f5-title {
+          font-family: "Instrument Serif", serif;
+          font-size: 48px;
+          line-height: 1.04;
+          color: #141923;
+        }
+
+        .f5-venue {
+          font-size: 25px;
+          font-weight: 600;
+          color: #3f4756;
+        }
+
+        .f5-pts-pill {
+          display: inline-block;
+          align-self: flex-start;
+          background: #f6eedb;
+          color: #965710;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 21px;
+          font-weight: 700;
+          padding: 8px 18px;
+          border-radius: 999px;
+        }
+
+        .f5-card-foot {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding-top: 16px;
+          border-top: 2px solid #ede8dc;
+        }
+
+        .f5-cap {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          width: 48%;
+        }
+
+        .f5-cap-lbl {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 21px;
+          font-weight: 700;
+          color: #3f4756;
+        }
+
+        .f5-bar {
+          height: 12px;
+          background: #ede8dc;
+          border-radius: 999px;
+          overflow: hidden;
+        }
+
+        .f5-fill {
+          height: 100%;
+          background: #b68a2e;
+          border-radius: 999px;
+          transform-origin: left center;
+        }
+
+        .f5-btn-wrap {
+          position: relative;
+        }
+
+        .f5-going-pill {
+          display: inline-block;
+          background: #e4f1ea;
+          color: #1d6344;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 23px;
+          font-weight: 700;
+          padding: 14px 28px;
+          border-radius: 16px;
+        }
+
+        .f5-rsvp-btn {
+          display: inline-block;
+          background: #12264a;
+          color: #faf8f3;
+          font-size: 24px;
+          font-weight: 700;
+          padding: 14px 30px;
+          border-radius: 16px;
+        }
+
+        .f5-ripple {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          width: 88px;
+          height: 88px;
+          margin-left: -44px;
+          margin-top: -44px;
+          border-radius: 50%;
+          border: 3px solid #d4aa4f;
+          opacity: 0;
+          pointer-events: none;
+        }
+
+        .f5-summary-strip {
+          background: #12264a;
+          border: 2px solid #b68a2e;
+          border-radius: 22px;
+          padding: 26px 36px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 23px;
+          font-weight: 700;
+          color: #faf8f3;
+          margin-top: auto;
+          font-variant-numeric: tabular-nums;
+        }
+
+        .f5-cursor {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 48px;
+          height: 48px;
+          z-index: 50;
+          pointer-events: none;
+        }
+      </style>
+
+      <div data-hf-id="hf-tby1" id="root" data-composition-id="05-event-rsvp" data-width="1080" data-height="1920" data-duration="8.4">
+        <div data-hf-id="hf-hlxn" class="f5-bg" id="f5-bg-orb" data-layout-ignore></div>
+        <div data-hf-id="hf-77pb" class="f5-frame-rule" data-layout-ignore></div>
+
+        <div data-hf-id="hf-ab22" class="f5-stage">
+          <div data-hf-id="hf-2ycg" id="f5-header">
+            <div data-hf-id="hf-ju64" class="f5-topbar">
+              <span data-hf-id="hf-x14m" class="f5-kicker">Event Agenda · Semester 1</span>
+              <span data-hf-id="hf-uj7k" class="f5-folio">05 / 08</span>
+            </div>
+            <h1 data-hf-id="hf-6ebi" class="f5-headline" id="f5-headline">
+              Reserve your seat. <em data-hf-id="hf-z7d5">See points up front.</em>
+            </h1>
+            <p data-hf-id="hf-agxh" class="f5-sub">
+              Browse upcoming campus events, check live seat availability, and lock in your RSVP in one click.
+            </p>
+          </div>
+
+          <div data-hf-id="hf-rt7u" class="f5-events-stack" id="f5-stack">
+            <div data-hf-id="hf-j8bk" class="f5-event-card active" id="f5-ev-1">
+              <div data-hf-id="hf-kcf4" class="f5-card-top">
+                <div data-hf-id="hf-5x4t" class="f5-stamp">
+                  <span data-hf-id="hf-trfn" class="f5-stamp-month">DEC</span>
+                  <span data-hf-id="hf-k3xo" class="f5-stamp-day">18</span>
+                </div>
+                <div data-hf-id="hf-0uws" class="f5-info">
+                  <div data-hf-id="hf-7bxx" class="f5-title">Winter Campus Hackathon</div>
+                  <div data-hf-id="hf-4hsr" class="f5-venue">Computer Science Society · MM1 Lab</div>
+                  <span data-hf-id="hf-fdlb" class="f5-pts-pill">+30 LOYALTY PTS</span>
+                </div>
+              </div>
+              <div data-hf-id="hf-cljz" class="f5-card-foot">
+                <div data-hf-id="hf-m0mg" class="f5-cap">
+                  <span data-hf-id="hf-d6yv" class="f5-cap-lbl" id="f5-cap-1">4 / 80 seats reserved</span>
+                  <div data-hf-id="hf-yp6f" class="f5-bar"><div data-hf-id="hf-4mgu" class="f5-fill" id="f5-fill-1" style="width: 38%"></div></div>
+                </div>
+                <div data-hf-id="hf-r8o5" class="f5-btn-wrap">
+                  <span data-hf-id="hf-62uy" class="f5-going-pill" id="f5-rsvp-1">● GOING ✓</span>
+                  <div data-hf-id="hf-yg3h" class="f5-ripple" id="f5-rip1" data-layout-ignore></div>
+                </div>
+              </div>
+            </div>
+
+            <div data-hf-id="hf-7clb" class="f5-event-card" id="f5-ev-2">
+              <div data-hf-id="hf-1z2w" class="f5-card-top">
+                <div data-hf-id="hf-0kk1" class="f5-stamp">
+                  <span data-hf-id="hf-afj7" class="f5-stamp-month">DEC</span>
+                  <span data-hf-id="hf-dfe4" class="f5-stamp-day">21</span>
+                </div>
+                <div data-hf-id="hf-in04" class="f5-info">
+                  <div data-hf-id="hf-2zz8" class="f5-title">Varsity Lake Sunrise 5K</div>
+                  <div data-hf-id="hf-b4qv" class="f5-venue">Varsity Athletics Collective · Pavilion</div>
+                  <span data-hf-id="hf-fvqu" class="f5-pts-pill">+15 LOYALTY PTS</span>
+                </div>
+              </div>
+              <div data-hf-id="hf-9evz" class="f5-card-foot">
+                <div data-hf-id="hf-li8w" class="f5-cap">
+                  <span data-hf-id="hf-8p2u" class="f5-cap-lbl">19 / 100 seats reserved</span>
+                  <div data-hf-id="hf-utiv" class="f5-bar"><div data-hf-id="hf-qrx6" class="f5-fill" id="f5-fill-2" style="width: 19%"></div></div>
+                </div>
+                <span data-hf-id="hf-uem5" class="f5-going-pill">● GOING ✓</span>
+              </div>
+            </div>
+
+            <div data-hf-id="hf-3eha" class="f5-event-card" id="f5-ev-3">
+              <div data-hf-id="hf-0s5t" class="f5-card-top">
+                <div data-hf-id="hf-1rh4" class="f5-stamp">
+                  <span data-hf-id="hf-a186" class="f5-stamp-month">DEC</span>
+                  <span data-hf-id="hf-a8xw" class="f5-stamp-day">29</span>
+                </div>
+                <div data-hf-id="hf-hg31" class="f5-info">
+                  <div data-hf-id="hf-kk0b" class="f5-title">Zero-Waste Campus Audit</div>
+                  <div data-hf-id="hf-g02y" class="f5-venue">Green Campus Initiative · DTC Courtyard</div>
+                  <span data-hf-id="hf-arc6" class="f5-pts-pill">+20 LOYALTY PTS</span>
+                </div>
+              </div>
+              <div data-hf-id="hf-90ky" class="f5-card-foot">
+                <div data-hf-id="hf-kbbt" class="f5-cap">
+                  <span data-hf-id="hf-w2y2" class="f5-cap-lbl">2 / 50 seats reserved</span>
+                  <div data-hf-id="hf-uf7u" class="f5-bar"><div data-hf-id="hf-tq85" class="f5-fill" id="f5-fill-3" style="width: 24%"></div></div>
+                </div>
+                <span data-hf-id="hf-lv1m" class="f5-rsvp-btn" id="f5-rsvp-3">RSVP Seat</span>
+              </div>
+            </div>
+          </div>
+
+          <div data-hf-id="hf-50rz" class="f5-summary-strip" id="f5-summary">
+            <span data-hf-id="hf-z4kn" id="f5-sum-left">UPCOMING RSVPS: 02</span>
+            <span data-hf-id="hf-shp6" id="f5-sum-pts">REWARD QUEUED: +45 PTS</span>
+          </div>
+        </div>
+
+        <div data-hf-id="hf-y4y5" class="f5-cursor" id="f5-cursor" data-layout-ignore>
+          <svg data-hf-id="hf-dc68" viewBox="0 0 36 36" width="48" height="48" fill="none">
+            <path data-hf-id="hf-jzao"
+              d="M6 4L29 15.5L18.5 19.2L14.5 30L6 4Z"
+              fill="#12264A"
+              stroke="#FAF8F3"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+      </div>
+
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        const rsvp1El = document.getElementById("f5-rsvp-1");
+        const cap1El = document.getElementById("f5-cap-1");
+        const sumPtsEl = document.getElementById("f5-sum-pts");
+
+        // Ambient drift
+        tl.fromTo("#f5-bg-orb", { scale: 1.0, x: -12 }, { scale: 1.06, x: 14, duration: 8, ease: "sine.inOut" }, 0);
+
+        // Header + 3 event cards cascade
+        tl.fromTo("#f5-header", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 0.05);
+        tl.fromTo("#f5-ev-1", { y: 52, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.55, ease: "power3.out" }, 0.35);
+        tl.fromTo("#f5-ev-2", { y: 52, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.55, ease: "power3.out" }, 0.65);
+        tl.fromTo("#f5-ev-3", { y: 52, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.55, ease: "power3.out" }, 0.95);
+
+        tl.fromTo(["#f5-fill-1", "#f5-fill-2", "#f5-fill-3"], { scaleX: 0 }, { scaleX: 0.78, duration: 0.6, stagger: 0.12, ease: "power2.out" }, 0.9);
+
+        // Pre/post RSVP click state on Card 1 at 2.65s
+        const rsvpProxy = { v: 0 };
+        tl.fromTo(
+          rsvpProxy,
+          { v: 0 },
+          {
+            v: 1,
+            duration: 0.04,
+            onUpdate: () => {
+              const going = rsvpProxy.v >= 0.5;
+              rsvp1El.textContent = going ? "● GOING ✓" : "RSVP Seat";
+              rsvp1El.style.background = going ? "#e4f1ea" : "#12264a";
+              rsvp1El.style.color = going ? "#1d6344" : "#faf8f3";
+              cap1El.textContent = going ? "4 / 80 seats reserved" : "3 / 80 seats reserved";
+            },
+          },
+          2.65
+        );
+
+        // Cursor arrives and clicks RSVP Seat on Winter Campus Hackathon
+        tl.fromTo("#f5-cursor", { x: 920, y: 440, opacity: 0 }, { x: 855, y: 716, opacity: 1, duration: 0.75, ease: "power3.out" }, 1.75);
+        tl.to("#f5-cursor", { scale: 0.85, duration: 0.09, yoyo: true, repeat: 1, ease: "power2.in" }, 2.6);
+        tl.to("#f5-rsvp-1", { scale: 0.94, duration: 0.09, yoyo: true, repeat: 1, ease: "power2.in" }, 2.6);
+        tl.fromTo("#f5-rip1", { scale: 0.2, opacity: 0.95 }, { scale: 2.9, opacity: 0, duration: 0.6, ease: "power2.out" }, 2.65);
+        tl.to("#f5-fill-1", { scaleX: 1, duration: 0.6, ease: "power3.out" }, 2.7);
+
+        // Bottom summary strip slides in and tallies queued points (15 -> 45 -> 65 PTS)
+        tl.fromTo("#f5-summary", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 3.45);
+        const ptsProxy = { pts: 15 };
+        tl.fromTo(
+          ptsProxy,
+          { pts: 15 },
+          {
+            pts: 50,
+            duration: 1.1,
+            ease: "power3.out",
+            onUpdate: () => {
+              sumPtsEl.textContent = `REWARD QUEUED: +${Math.round(ptsProxy.pts)} PTS`;
+            },
+          },
+          3.75
+        );
+
+        // Cursor glides down to inspect Card 3 RSVP Seat across 5.1s -> 7.6s
+        tl.to("#f5-cursor", { x: 855, y: 1418, duration: 1.25, ease: "power2.inOut" }, 5.1);
+        tl.to("#f5-rsvp-3", { scale: 1.05, backgroundColor: "#1d6344", duration: 0.45, ease: "power2.out" }, 6.45);
+        tl.to("#f5-cursor", { x: 872, y: 1432, duration: 0.9, ease: "sine.inOut" }, 6.8);
+
+        window.__timelines["05-event-rsvp"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

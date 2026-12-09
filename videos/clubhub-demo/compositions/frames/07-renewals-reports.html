@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Instrument Serif";
+          src: url("assets/fonts/instrument-serif-400.woff2") format("woff2");
+          font-weight: 400;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Instrument Serif";
+          src: url("assets/fonts/instrument-serif-400-italic.woff2") format("woff2");
+          font-weight: 400;
+          font-style: italic;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-500.woff2") format("woff2");
+          font-weight: 500;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-600.woff2") format("woff2");
+          font-weight: 600;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-700.woff2") format("woff2");
+          font-weight: 700;
+          font-style: normal;
+        }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          overflow: hidden;
+          background: #f6f3ec;
+          color: #141923;
+          font-family: "Plus Jakarta Sans", sans-serif;
+        }
+
+        .f7-bg {
+          position: absolute;
+          inset: -60px;
+          background:
+            radial-gradient(circle at 16% 18%, rgba(18, 38, 74, 0.16), rgba(18, 38, 74, 0) 46%),
+            radial-gradient(circle at 84% 82%, rgba(182, 138, 46, 0.24), rgba(182, 138, 46, 0) 48%),
+            #f6f3ec;
+        }
+
+        .f7-frame-rule {
+          position: absolute;
+          inset: 48px;
+          border: 2px solid #dfd8ca;
+          border-radius: 28px;
+          pointer-events: none;
+        }
+
+        .f7-stage {
+          position: absolute;
+          inset: 0;
+          padding: 82px 76px;
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-start;
+          gap: 30px;
+        }
+
+        .f7-topbar {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding-bottom: 20px;
+          border-bottom: 2px solid #dfd8ca;
+        }
+
+        .f7-kicker {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: #12264a;
+        }
+
+        .f7-folio {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          color: #3f4756;
+        }
+
+        .f7-headline {
+          font-family: "Instrument Serif", serif;
+          font-size: 76px;
+          line-height: 1.02;
+          letter-spacing: -0.02em;
+          color: #141923;
+          margin-top: 22px;
+        }
+
+        .f7-headline em {
+          font-style: italic;
+          color: #12264a;
+        }
+
+        .f7-kpis {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 18px;
+        }
+
+        .f7-kpi {
+          background: #ffffff;
+          border: 2px solid #dfd8ca;
+          border-radius: 20px;
+          padding: 22px 24px;
+        }
+
+        .f7-kpi-lbl {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 20px;
+          font-weight: 700;
+          color: #68707e;
+          text-transform: uppercase;
+        }
+
+        .f7-kpi-val {
+          font-family: "Instrument Serif", serif;
+          font-size: 54px;
+          line-height: 1;
+          color: #12264a;
+          margin-top: 8px;
+          font-variant-numeric: tabular-nums;
+        }
+
+        .f7-renew-card {
+          background: #ffffff;
+          border: 2px solid #dfd8ca;
+          border-radius: 26px;
+          padding: 32px 38px;
+          box-shadow: 0 18px 46px rgba(18, 38, 74, 0.08);
+          display: flex;
+          flex-direction: column;
+          gap: 18px;
+        }
+
+        .f7-card-head {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+
+        .f7-card-title {
+          font-size: 28px;
+          font-weight: 700;
+          color: #141923;
+        }
+
+        .f7-renew-row {
+          background: #faf8f3;
+          border: 2px solid #dfd8ca;
+          border-radius: 18px;
+          padding: 20px 24px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        .f7-member-name {
+          font-size: 27px;
+          font-weight: 700;
+          color: #141923;
+        }
+
+        .f7-member-exp {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 21px;
+          font-weight: 700;
+          color: #1d6344;
+          margin-top: 4px;
+        }
+
+        .f7-pill-wrap {
+          position: relative;
+        }
+
+        .f7-renewed-pill {
+          display: inline-block;
+          background: #e4f1ea;
+          color: #1d6344;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 21px;
+          font-weight: 700;
+          padding: 12px 22px;
+          border-radius: 14px;
+        }
+
+        .f7-report-card {
+          background: #ffffff;
+          border: 3px solid #12264a;
+          border-radius: 26px;
+          padding: 36px 38px;
+          box-shadow: 0 22px 54px rgba(18, 38, 74, 0.12);
+          display: flex;
+          flex-direction: column;
+          gap: 22px;
+          margin-top: auto;
+        }
+
+        .f7-report-tabs {
+          display: flex;
+          gap: 12px;
+        }
+
+        .f7-rtab {
+          display: inline-block;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 20px;
+          font-weight: 700;
+          padding: 10px 18px;
+          border-radius: 12px;
+          background: #ede8dc;
+          color: #3f4756;
+        }
+
+        .f7-rtab.active {
+          background: #12264a;
+          color: #faf8f3;
+        }
+
+        .f7-paper-sheet {
+          background: #faf8f3;
+          border: 2px solid #dfd8ca;
+          border-radius: 16px;
+          padding: 22px 26px;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 21px;
+          line-height: 1.65;
+          color: #141923;
+        }
+
+        .f7-dl-wrap {
+          position: relative;
+        }
+
+        .f7-export-btn {
+          background: #12264a;
+          color: #faf8f3;
+          border-radius: 16px;
+          padding: 20px 28px;
+          font-size: 25px;
+          font-weight: 700;
+          text-align: center;
+        }
+
+        .f7-ripple {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          width: 92px;
+          height: 92px;
+          margin-left: -46px;
+          margin-top: -46px;
+          border-radius: 50%;
+          border: 3px solid #d4aa4f;
+          opacity: 0;
+          pointer-events: none;
+        }
+
+        .f7-cursor {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 48px;
+          height: 48px;
+          z-index: 50;
+          pointer-events: none;
+        }
+      </style>
+
+      <div data-hf-id="hf-rhes" id="root" data-composition-id="07-renewals-reports" data-width="1080" data-height="1920" data-duration="7.5">
+        <div data-hf-id="hf-6w3n" class="f7-bg" id="f7-bg-orb" data-layout-ignore></div>
+        <div data-hf-id="hf-l6z5" class="f7-frame-rule" data-layout-ignore></div>
+
+        <div data-hf-id="hf-shcw" class="f7-stage">
+          <div data-hf-id="hf-si8e" id="f7-header">
+            <div data-hf-id="hf-11lu" class="f7-topbar">
+              <span data-hf-id="hf-k4mo" class="f7-kicker">Operations Desk · Governance</span>
+              <span data-hf-id="hf-i6io" class="f7-folio">07 / 08</span>
+            </div>
+            <h1 data-hf-id="hf-nnx8" class="f7-headline" id="f7-headline">
+              One-click renewals. <em data-hf-id="hf-xz77">Instant reports.</em>
+            </h1>
+          </div>
+
+          <div data-hf-id="hf-mhlg" class="f7-kpis" id="f7-kpis">
+            <div data-hf-id="hf-tst4" class="f7-kpi" id="f7-k1">
+              <div data-hf-id="hf-rdac" class="f7-kpi-lbl">Members</div>
+              <div data-hf-id="hf-6l65" class="f7-kpi-val">05</div>
+            </div>
+            <div data-hf-id="hf-4oar" class="f7-kpi" id="f7-k2">
+              <div data-hf-id="hf-k98d" class="f7-kpi-lbl">Societies</div>
+              <div data-hf-id="hf-7s38" class="f7-kpi-val">06</div>
+            </div>
+            <div data-hf-id="hf-0q6q" class="f7-kpi" id="f7-k3">
+              <div data-hf-id="hf-aawl" class="f7-kpi-lbl">Loyalty Pool</div>
+              <div data-hf-id="hf-uue9" class="f7-kpi-val" id="f7-pool">560</div>
+            </div>
+          </div>
+
+          <div data-hf-id="hf-0ko3" class="f7-renew-card" id="f7-renew">
+            <div data-hf-id="hf-ood7" class="f7-card-head">
+              <span data-hf-id="hf-4sk6" class="f7-card-title">Renewals Attention Queue</span>
+            </div>
+            <div data-hf-id="hf-zsos" class="f7-renew-row" id="f7-row-1">
+              <div data-hf-id="hf-yeow">
+                <div data-hf-id="hf-ga9w" class="f7-member-name">Aisyah Rahman · M002</div>
+                <div data-hf-id="hf-rexl" class="f7-member-exp" id="f7-exp-1">Extended +1 Year &rarr; 2027-12-28</div>
+              </div>
+              <div data-hf-id="hf-idig" class="f7-pill-wrap">
+                <span data-hf-id="hf-i26w" class="f7-renewed-pill" id="f7-pill-1">● ACTIVE ✓</span>
+                <div data-hf-id="hf-ynws" class="f7-ripple" id="f7-rip-renew" data-layout-ignore></div>
+              </div>
+            </div>
+            <div data-hf-id="hf-ao6f" class="f7-renew-row" id="f7-row-2">
+              <div data-hf-id="hf-y7yw">
+                <div data-hf-id="hf-5uv8" class="f7-member-name">Arjun Nair · M004</div>
+                <div data-hf-id="hf-fa2d" class="f7-member-exp">Extended +1 Year &rarr; 2027-12-09</div>
+              </div>
+              <span data-hf-id="hf-8z69" class="f7-renewed-pill">● ACTIVE ✓</span>
+            </div>
+          </div>
+
+          <div data-hf-id="hf-8wmz" class="f7-report-card" id="f7-report">
+            <div data-hf-id="hf-1b2x" class="f7-report-tabs">
+              <span data-hf-id="hf-z21t" class="f7-rtab">Members</span>
+              <span data-hf-id="hf-vjur" class="f7-rtab active">Attendance</span>
+              <span data-hf-id="hf-cubm" class="f7-rtab">Expiring</span>
+              <span data-hf-id="hf-hg9n" class="f7-rtab">Clubs</span>
+            </div>
+
+            <div data-hf-id="hf-qkba" class="f7-paper-sheet">
+              <div data-hf-id="hf-rrbp" id="f7-line-1">E01 · Malaya Rapid Chess Open &nbsp; [2 Checked In]</div>
+              <div data-hf-id="hf-sjis" id="f7-line-2">E02 · Git &amp; Open-Source Sprint &nbsp;[2 Checked In]</div>
+              <div data-hf-id="hf-xshf" id="f7-line-3">E03 · Winter Campus Hackathon &nbsp; [4 Checked In]</div>
+            </div>
+
+            <div data-hf-id="hf-ny3f" class="f7-dl-wrap">
+              <div data-hf-id="hf-jzxi" class="f7-export-btn" id="f7-download">
+                &darr; Download attendance_report.txt
+              </div>
+              <div data-hf-id="hf-vxll" class="f7-ripple" id="f7-rip-dl" data-layout-ignore></div>
+            </div>
+          </div>
+        </div>
+
+        <div data-hf-id="hf-hb1p" class="f7-cursor" id="f7-cursor" data-layout-ignore>
+          <svg data-hf-id="hf-dc68" viewBox="0 0 36 36" width="48" height="48" fill="none">
+            <path data-hf-id="hf-jzao"
+              d="M6 4L29 15.5L18.5 19.2L14.5 30L6 4Z"
+              fill="#12264A"
+              stroke="#FAF8F3"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+      </div>
+
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        const pill1 = document.getElementById("f7-pill-1");
+        const exp1 = document.getElementById("f7-exp-1");
+        const dlBtn = document.getElementById("f7-download");
+        const poolEl = document.getElementById("f7-pool");
+
+        // Ambient glow
+        tl.fromTo("#f7-bg-orb", { scale: 1.0, x: 12 }, { scale: 1.06, x: -14, duration: 7, ease: "sine.inOut" }, 0);
+
+        // Header + KPIs + Pool counter
+        tl.fromTo("#f7-header", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.05);
+        tl.fromTo(["#f7-k1", "#f7-k2", "#f7-k3"], { y: 24, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, stagger: 0.08, ease: "power3.out" }, 0.3);
+
+        const poolProxy = { v: 395 };
+        tl.fromTo(
+          poolProxy,
+          { v: 395 },
+          {
+            v: 560,
+            duration: 1.1,
+            ease: "power3.out",
+            onUpdate: () => {
+              poolEl.textContent = String(Math.round(poolProxy.v));
+            },
+          },
+          0.45
+        );
+
+        // Renewals card enters + cursor taps Renew +1y at 1.95s
+        tl.fromTo("#f7-renew", { y: 44, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 0.65);
+
+        const renewState = { done: 0 };
+        tl.fromTo(
+          renewState,
+          { done: 0 },
+          {
+            done: 1,
+            duration: 0.04,
+            onUpdate: () => {
+              const renewed = renewState.done >= 0.5;
+              pill1.textContent = renewed ? "● ACTIVE ✓" : "Renew +1y";
+              pill1.style.background = renewed ? "#e4f1ea" : "#f9eedd";
+              pill1.style.color = renewed ? "#1d6344" : "#965710";
+              exp1.textContent = renewed
+                ? "Extended +1 Year → 2027-12-28"
+                : "Expiring Soon · 2026-12-28";
+              exp1.style.color = renewed ? "#1d6344" : "#965710";
+            },
+          },
+          1.95
+        );
+
+        tl.fromTo("#f7-cursor", { x: 920, y: 540, opacity: 0 }, { x: 842, y: 808, opacity: 1, duration: 0.65, ease: "power3.out" }, 1.2);
+        tl.to("#f7-cursor", { scale: 0.85, duration: 0.08, yoyo: true, repeat: 1, ease: "power2.in" }, 1.9);
+        tl.to("#f7-pill-1", { scale: 0.94, duration: 0.08, yoyo: true, repeat: 1, ease: "power2.in" }, 1.9);
+        tl.fromTo("#f7-rip-renew", { scale: 0.2, opacity: 0.95 }, { scale: 2.8, opacity: 0, duration: 0.55, ease: "power2.out" }, 1.95);
+
+        // Reports card slides in + lines populate
+        tl.fromTo("#f7-report", { y: 72, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: "power3.out" }, 2.25);
+        tl.fromTo(["#f7-line-1", "#f7-line-2", "#f7-line-3"], { x: -18, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, stagger: 0.1, ease: "power2.out" }, 2.7);
+
+        // Cursor travels to Download attendance_report.txt and clicks at 4.5s (right after poster 3.5s)
+        tl.to("#f7-cursor", { x: 540, y: 1742, duration: 1.05, ease: "power2.inOut" }, 3.3);
+        tl.to("#f7-cursor", { scale: 0.85, duration: 0.09, yoyo: true, repeat: 1, ease: "power2.in" }, 4.5);
+        tl.to("#f7-download", { scale: 0.96, duration: 0.09, yoyo: true, repeat: 1, ease: "power2.in" }, 4.5);
+        tl.fromTo("#f7-rip-dl", { scale: 0.2, opacity: 0.95 }, { scale: 3.2, opacity: 0, duration: 0.6, ease: "power2.out" }, 4.55);
+
+        const dlState = { exported: 0 };
+        tl.fromTo(
+          dlState,
+          { exported: 0 },
+          {
+            exported: 1,
+            duration: 0.04,
+            onUpdate: () => {
+              const done = dlState.exported >= 0.5;
+              dlBtn.textContent = done
+                ? "✓ Exported attendance_report.txt"
+                : "↓ Download attendance_report.txt";
+              dlBtn.style.background = done ? "#1d6344" : "#12264a";
+            },
+          },
+          4.55
+        );
+
+        tl.to("#f7-cursor", { x: 640, y: 1765, duration: 1.4, ease: "sine.inOut" }, 5.1);
+
+        window.__timelines["07-renewals-reports"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

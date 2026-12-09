@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "preferences": {
+    "destination": {
+      "value": "standalone",
+      "confirmed_in": [
+        "clubhub-demo"
+      ],
+      "updated_at": "2026-12-09T04:50:00.111Z"
+    },
+    "aspect": {
+      "value": "1080x1920",
+      "confirmed_in": [
+        "clubhub-demo"
+      ],
+      "updated_at": "2026-12-09T04:50:00.279Z"
+    },
+    "language": {
+      "value": "en",
+      "confirmed_in": [
+        "clubhub-demo"
+      ],
+      "updated_at": "2026-12-09T04:50:00.435Z"
+    },
+    "flow": {
+      "value": "automation",
+      "confirmed_in": [
+        "clubhub-demo"
+      ],
+      "updated_at": "2026-12-09T04:50:00.576Z"
+    },
+    "storyboard": {
+      "value": "yes",
+      "confirmed_in": [
+        "clubhub-demo"
+      ],
+      "updated_at": "2026-12-09T04:50:00.734Z"
+    }
+  },
+  "sightings": {}
+}

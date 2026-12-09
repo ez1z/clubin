@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Instrument Serif";
+          src: url("assets/fonts/instrument-serif-400.woff2") format("woff2");
+          font-weight: 400;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Instrument Serif";
+          src: url("assets/fonts/instrument-serif-400-italic.woff2") format("woff2");
+          font-weight: 400;
+          font-style: italic;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-500.woff2") format("woff2");
+          font-weight: 500;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-600.woff2") format("woff2");
+          font-weight: 600;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-700.woff2") format("woff2");
+          font-weight: 700;
+          font-style: normal;
+        }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          overflow: hidden;
+          background: #f6f3ec;
+          color: #141923;
+          font-family: "Plus Jakarta Sans", sans-serif;
+        }
+
+        .f6-bg {
+          position: absolute;
+          inset: -60px;
+          background:
+            radial-gradient(circle at 82% 14%, rgba(182, 138, 46, 0.28), rgba(182, 138, 46, 0) 46%),
+            radial-gradient(circle at 16% 86%, rgba(18, 38, 74, 0.18), rgba(18, 38, 74, 0) 50%),
+            #f6f3ec;
+        }
+
+        .f6-frame-rule {
+          position: absolute;
+          inset: 48px;
+          border: 2px solid #dfd8ca;
+          border-radius: 28px;
+          pointer-events: none;
+        }
+
+        .f6-stage {
+          position: absolute;
+          inset: 0;
+          padding: 82px 76px;
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-start;
+          gap: 32px;
+        }
+
+        .f6-topbar {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding-bottom: 20px;
+          border-bottom: 2px solid #dfd8ca;
+        }
+
+        .f6-kicker {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: #12264a;
+        }
+
+        .f6-folio {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          color: #3f4756;
+        }
+
+        .f6-headline {
+          font-family: "Instrument Serif", serif;
+          font-size: 76px;
+          line-height: 1.02;
+          letter-spacing: -0.02em;
+          color: #141923;
+          margin-top: 22px;
+        }
+
+        .f6-headline em {
+          font-style: italic;
+          color: #965710;
+        }
+
+        .f6-kpi-strip {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 14px;
+        }
+
+        .f6-kpi-cell {
+          background: #ffffff;
+          border: 2px solid #dfd8ca;
+          border-radius: 18px;
+          padding: 18px 18px;
+        }
+
+        .f6-kpi-lbl {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 20px;
+          font-weight: 700;
+          color: #68707e;
+          text-transform: uppercase;
+        }
+
+        .f6-kpi-val {
+          font-family: "Instrument Serif", serif;
+          font-size: 48px;
+          line-height: 1;
+          color: #12264a;
+          margin-top: 6px;
+          font-variant-numeric: tabular-nums;
+        }
+
+        .f6-desk-card {
+          background: #ffffff;
+          border: 2px solid #dfd8ca;
+          border-radius: 26px;
+          padding: 34px 38px;
+          box-shadow: 0 18px 48px rgba(18, 38, 74, 0.09);
+          display: flex;
+          flex-direction: column;
+          gap: 18px;
+        }
+
+        .f6-desk-head {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+
+        .f6-desk-title {
+          font-size: 29px;
+          font-weight: 700;
+          color: #12264a;
+        }
+
+        .f6-role-chip {
+          background: #e8edf6;
+          color: #12264a;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 20px;
+          font-weight: 700;
+          padding: 8px 16px;
+          border-radius: 999px;
+        }
+
+        .f6-select-box {
+          background: #faf8f3;
+          border: 2px solid #c4bba8;
+          border-radius: 14px;
+          padding: 16px 22px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 25px;
+          font-weight: 600;
+          color: #141923;
+        }
+
+        .f6-select-tag {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 20px;
+          font-weight: 700;
+          color: #965710;
+        }
+
+        .f6-verify-wrap {
+          position: relative;
+        }
+
+        .f6-verify-btn {
+          background: #1d6344;
+          color: #ffffff;
+          border-radius: 16px;
+          padding: 20px 28px;
+          font-size: 26px;
+          font-weight: 700;
+          text-align: center;
+        }
+
+        .f6-ripple {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          width: 96px;
+          height: 96px;
+          margin-left: -48px;
+          margin-top: -48px;
+          border-radius: 50%;
+          border: 3px solid #d4aa4f;
+          opacity: 0;
+          pointer-events: none;
+        }
+
+        .f6-gold-pass {
+          background:
+            radial-gradient(circle at 85% 18%, rgba(212, 170, 79, 0.36), rgba(212, 170, 79, 0) 55%),
+            #0b1933;
+          border: 4px solid #d4aa4f;
+          border-radius: 30px;
+          padding: 44px 44px;
+          color: #faf8f3;
+          box-shadow: 0 26px 68px rgba(11, 25, 51, 0.28);
+          display: flex;
+          flex-direction: column;
+          gap: 28px;
+          margin-top: auto;
+        }
+
+        .f6-pass-head {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+
+        .f6-pass-brand {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+        }
+
+        .f6-pass-brand img {
+          width: 44px;
+          height: 44px;
+          object-fit: contain;
+        }
+
+        .f6-pass-lbl {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 21px;
+          font-weight: 700;
+          color: #f6eedb;
+          letter-spacing: 0.08em;
+        }
+
+        .f6-gold-badge {
+          display: inline-block;
+          background: #d4aa4f;
+          color: #141923;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          padding: 10px 22px;
+          border-radius: 999px;
+          letter-spacing: 0.08em;
+        }
+
+        .f6-score-row {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+        }
+
+        .f6-pts-wrap {
+          min-width: 380px;
+        }
+
+        .f6-pts-big {
+          display: inline-block;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 76px;
+          font-weight: 700;
+          line-height: 1;
+          color: #d4aa4f;
+          font-variant-numeric: tabular-nums;
+          transform-origin: left center;
+        }
+
+        .f6-delta-pill {
+          display: inline-block;
+          background: #e4f1ea;
+          color: #1d6344;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          padding: 10px 20px;
+          border-radius: 999px;
+        }
+
+        .f6-ladder {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+
+        .f6-ladder-bar {
+          height: 18px;
+          background: rgba(250, 248, 243, 0.16);
+          border-radius: 999px;
+          overflow: hidden;
+        }
+
+        .f6-ladder-fill {
+          width: 100%;
+          height: 100%;
+          background: #d4aa4f;
+          border-radius: 999px;
+          transform-origin: left center;
+        }
+
+        .f6-ladder-steps {
+          display: flex;
+          justify-content: space-between;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 20px;
+          font-weight: 700;
+          color: #e8edf6;
+        }
+
+        .f6-step-gold {
+          color: #d4aa4f;
+        }
+
+        .f6-cursor {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 48px;
+          height: 48px;
+          z-index: 50;
+          pointer-events: none;
+        }
+      </style>
+
+      <div data-hf-id="hf-se9t" id="root" data-composition-id="06-admin-checkin" data-width="1080" data-height="1920" data-duration="9.5">
+        <div data-hf-id="hf-xgol" class="f6-bg" id="f6-bg-orb" data-layout-ignore></div>
+        <div data-hf-id="hf-3b2y" class="f6-frame-rule" data-layout-ignore></div>
+
+        <div data-hf-id="hf-8wmd" class="f6-stage">
+          <div data-hf-id="hf-r5th" id="f6-header">
+            <div data-hf-id="hf-g5ap" class="f6-topbar">
+              <span data-hf-id="hf-dmuy" class="f6-kicker">Operations Desk · Officer Verification</span>
+              <span data-hf-id="hf-vkf6" class="f6-folio">06 / 08</span>
+            </div>
+            <h1 data-hf-id="hf-s9k4" class="f6-headline" id="f6-headline">
+              Verified check-in. <em data-hf-id="hf-k5la">Bronze to Gold live.</em>
+            </h1>
+          </div>
+
+          <div data-hf-id="hf-bua6" class="f6-kpi-strip" id="f6-kpis">
+            <div data-hf-id="hf-syxh" class="f6-kpi-cell" id="f6-k1">
+              <div data-hf-id="hf-fvz3" class="f6-kpi-lbl">Members</div>
+              <div data-hf-id="hf-uypo" class="f6-kpi-val">05</div>
+            </div>
+            <div data-hf-id="hf-wx1i" class="f6-kpi-cell" id="f6-k2">
+              <div data-hf-id="hf-fixt" class="f6-kpi-lbl">Clubs</div>
+              <div data-hf-id="hf-trsl" class="f6-kpi-val">06</div>
+            </div>
+            <div data-hf-id="hf-0v5j" class="f6-kpi-cell" id="f6-k3">
+              <div data-hf-id="hf-s3tp" class="f6-kpi-lbl">Events</div>
+              <div data-hf-id="hf-2jvt" class="f6-kpi-val">06</div>
+            </div>
+            <div data-hf-id="hf-4t9k" class="f6-kpi-cell" id="f6-k4">
+              <div data-hf-id="hf-tnnh" class="f6-kpi-lbl">Checked</div>
+              <div data-hf-id="hf-gs22" class="f6-kpi-val" id="f6-checked-val">03</div>
+            </div>
+          </div>
+
+          <div data-hf-id="hf-njpz" class="f6-desk-card" id="f6-desk">
+            <div data-hf-id="hf-fph1" class="f6-desk-head">
+              <span data-hf-id="hf-mhbh" class="f6-desk-title">Event Attendance Check-in</span>
+              <span data-hf-id="hf-pi2z" class="f6-role-chip">ADMIN · OFFICER</span>
+            </div>
+
+            <div data-hf-id="hf-2xoe" class="f6-select-box" id="f6-sel-1">
+              <span data-hf-id="hf-m43y">E03 — Winter Campus Hackathon</span>
+              <span data-hf-id="hf-kf3w" class="f6-select-tag">+30 PTS</span>
+            </div>
+
+            <div data-hf-id="hf-yzkd" class="f6-select-box" id="f6-sel-2">
+              <span data-hf-id="hf-1mau">M005 — Siti Nurhaliza</span>
+              <span data-hf-id="hf-87ge" class="f6-select-tag">RSVP HELD ✓</span>
+            </div>
+
+            <div data-hf-id="hf-b3kz" class="f6-verify-wrap">
+              <div data-hf-id="hf-hfwk" class="f6-verify-btn" id="f6-verify-btn">✓ Verified &amp; Points Awarded</div>
+              <div data-hf-id="hf-seez" class="f6-ripple" id="f6-rip1" data-layout-ignore></div>
+              <div data-hf-id="hf-hixc" class="f6-ripple" id="f6-rip2" data-layout-ignore></div>
+            </div>
+          </div>
+
+          <div data-hf-id="hf-7und" class="f6-gold-pass" id="f6-pass">
+            <div data-hf-id="hf-noud" class="f6-pass-head">
+              <div data-hf-id="hf-nazq" class="f6-pass-brand">
+                <img data-hf-id="hf-j20a" src="assets/clubhub-logo.png" alt="ClubHub crest" />
+                <span data-hf-id="hf-olk6" class="f6-pass-lbl">M005 · SITI NURHALIZA</span>
+              </div>
+              <span data-hf-id="hf-a7xm" class="f6-gold-badge" id="f6-tier">★ GOLD TIER</span>
+            </div>
+
+            <div data-hf-id="hf-lsce" class="f6-score-row">
+              <div data-hf-id="hf-2ru9" class="f6-pts-wrap">
+                <span data-hf-id="hf-zfed" class="f6-pts-big" id="f6-points">165 PTS</span>
+              </div>
+              <span data-hf-id="hf-f5gm" class="f6-delta-pill" id="f6-delta">+30 PTS CHECKED IN</span>
+            </div>
+
+            <div data-hf-id="hf-jeq9" class="f6-ladder">
+              <div data-hf-id="hf-u641" class="f6-ladder-bar">
+                <div data-hf-id="hf-eybj" class="f6-ladder-fill" id="f6-bar"></div>
+              </div>
+              <div data-hf-id="hf-129f" class="f6-ladder-steps">
+                <span data-hf-id="hf-9kwo">BRONZE · 0</span>
+                <span data-hf-id="hf-24vq">SILVER · 50</span>
+                <span data-hf-id="hf-u0o4" class="f6-step-gold">GOLD · 150+ ★</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div data-hf-id="hf-bt0j" class="f6-cursor" id="f6-cursor" data-layout-ignore>
+          <svg data-hf-id="hf-dc68" viewBox="0 0 36 36" width="48" height="48" fill="none">
+            <path data-hf-id="hf-jzao"
+              d="M6 4L29 15.5L18.5 19.2L14.5 30L6 4Z"
+              fill="#12264A"
+              stroke="#FAF8F3"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+      </div>
+
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        const verifyBtn = document.getElementById("f6-verify-btn");
+        const checkedVal = document.getElementById("f6-checked-val");
+        const pointsEl = document.getElementById("f6-points");
+        const tierEl = document.getElementById("f6-tier");
+
+        // Ambient glow breath
+        tl.fromTo("#f6-bg-orb", { scale: 1.0, y: -12 }, { scale: 1.07, y: 16, duration: 9, ease: "sine.inOut" }, 0);
+
+        // Header + 4 KPI cells + Desk card + Coupled Pass
+        tl.fromTo("#f6-header", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 0.05);
+        tl.fromTo(["#f6-k1", "#f6-k2", "#f6-k3", "#f6-k4"], { y: 24, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, stagger: 0.07, ease: "power3.out" }, 0.35);
+        tl.fromTo("#f6-desk", { y: 44, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 0.7);
+        tl.fromTo("#f6-pass", { y: 64, opacity: 0, scale: 0.95 }, { y: 0, opacity: 1, scale: 1, duration: 0.65, ease: "power3.out" }, 1.05);
+
+        // Pre/post check-in button state at 2.45s
+        const checkState = { verified: 0 };
+        tl.fromTo(
+          checkState,
+          { verified: 0 },
+          {
+            verified: 1,
+            duration: 0.04,
+            onUpdate: () => {
+              const ok = checkState.verified >= 0.5;
+              verifyBtn.textContent = ok ? "✓ Verified & Points Awarded" : "Verify & Award Points";
+              verifyBtn.style.background = ok ? "#1d6344" : "#12264a";
+              checkedVal.textContent = ok ? "03" : "02";
+            },
+          },
+          2.45
+        );
+
+        // Cursor clicks Verify & Award Points at 2.4s
+        tl.fromTo("#f6-cursor", { x: 880, y: 600, opacity: 0 }, { x: 540, y: 904, opacity: 1, duration: 0.75, ease: "power3.out" }, 1.55);
+        tl.to("#f6-cursor", { scale: 0.84, duration: 0.09, yoyo: true, repeat: 1, ease: "power2.in" }, 2.4);
+        tl.to("#f6-verify-btn", { scale: 0.96, duration: 0.09, yoyo: true, repeat: 1, ease: "power2.in" }, 2.4);
+        tl.fromTo("#f6-rip1", { scale: 0.2, opacity: 0.95 }, { scale: 3.5, opacity: 0, duration: 0.65, ease: "power2.out" }, 2.44);
+        tl.fromTo("#f6-rip2", { scale: 0.2, opacity: 0.8 }, { scale: 2.4, opacity: 0, duration: 0.55, ease: "power2.out" }, 2.54);
+
+        // Live Bronze -> Silver -> Gold Loyalty Count-Up (0 -> 165 PTS) with dynamic scale!
+        const scoreProxy = { pts: 0 };
+        tl.fromTo(
+          scoreProxy,
+          { pts: 0 },
+          {
+            pts: 165,
+            duration: 1.85,
+            ease: "power3.out",
+            onUpdate: () => {
+              const p = Math.round(scoreProxy.pts);
+              pointsEl.textContent = `${p} PTS`;
+              if (p >= 150) {
+                tierEl.textContent = "★ GOLD TIER";
+                tierEl.style.background = "#d4aa4f";
+                tierEl.style.color = "#141923";
+              } else if (p >= 50) {
+                tierEl.textContent = "SILVER TIER";
+                tierEl.style.background = "#e8edf6";
+                tierEl.style.color = "#12264a";
+              } else {
+                tierEl.textContent = "BRONZE TIER";
+                tierEl.style.background = "#f6eedb";
+                tierEl.style.color = "#965710";
+              }
+            },
+          },
+          2.5
+        );
+        tl.fromTo("#f6-points", { scale: 0.72 }, { scale: 1.0, duration: 1.85, ease: "power3.out" }, 2.5);
+        tl.fromTo("#f6-bar", { scaleX: 0.06 }, { scaleX: 1.0, duration: 1.85, ease: "power3.out" }, 2.5);
+        tl.fromTo("#f6-delta", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "power3.out" }, 3.8);
+
+        // Gold tier celebration pulse & cursor travel down to inspect Gold Pass (4.6s -> 8.7s)
+        tl.fromTo("#f6-tier", { scale: 0.9 }, { scale: 1.08, duration: 0.45, yoyo: true, repeat: 1, ease: "power2.out" }, 4.4);
+        tl.to("#f6-cursor", { x: 865, y: 1475, duration: 1.4, ease: "power2.inOut" }, 5.0);
+        tl.to("#f6-pass", { scale: 1.015, duration: 1.1, yoyo: true, repeat: 1, ease: "sine.inOut" }, 6.5);
+
+        window.__timelines["06-admin-checkin"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Instrument Serif";
+          src: url("assets/fonts/instrument-serif-400.woff2") format("woff2");
+          font-weight: 400;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Instrument Serif";
+          src: url("assets/fonts/instrument-serif-400-italic.woff2") format("woff2");
+          font-weight: 400;
+          font-style: italic;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-500.woff2") format("woff2");
+          font-weight: 500;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-600.woff2") format("woff2");
+          font-weight: 600;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-700.woff2") format("woff2");
+          font-weight: 700;
+          font-style: normal;
+        }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          overflow: hidden;
+          background: #f6f3ec;
+          color: #141923;
+          font-family: "Plus Jakarta Sans", sans-serif;
+        }
+
+        .f4-bg {
+          position: absolute;
+          inset: -60px;
+          background:
+            radial-gradient(circle at 80% 18%, rgba(18, 38, 74, 0.16), rgba(18, 38, 74, 0) 46%),
+            radial-gradient(circle at 18% 82%, rgba(182, 138, 46, 0.22), rgba(182, 138, 46, 0) 48%),
+            #f6f3ec;
+        }
+
+        .f4-frame-rule {
+          position: absolute;
+          inset: 48px;
+          border: 2px solid #dfd8ca;
+          border-radius: 28px;
+          pointer-events: none;
+        }
+
+        .f4-stage {
+          position: absolute;
+          inset: 0;
+          padding: 82px 76px;
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-start;
+          gap: 30px;
+        }
+
+        .f4-topbar {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding-bottom: 20px;
+          border-bottom: 2px solid #dfd8ca;
+        }
+
+        .f4-kicker {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: #965710;
+        }
+
+        .f4-folio {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          color: #3f4756;
+        }
+
+        .f4-headline {
+          font-family: "Instrument Serif", serif;
+          font-size: 78px;
+          line-height: 1.02;
+          letter-spacing: -0.02em;
+          color: #141923;
+          margin-top: 22px;
+        }
+
+        .f4-headline em {
+          font-style: italic;
+          color: #12264a;
+        }
+
+        .f4-search {
+          background: #ffffff;
+          border: 2px solid #c4bba8;
+          border-radius: 16px;
+          padding: 18px 24px;
+          font-size: 25px;
+          font-weight: 600;
+          color: #3f4756;
+          margin-top: 22px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+
+        .f4-search-count {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 20px;
+          font-weight: 700;
+          color: #965710;
+        }
+
+        .f4-cats {
+          display: flex;
+          gap: 14px;
+          margin-top: 16px;
+        }
+
+        .f4-cat {
+          display: inline-block;
+          padding: 12px 24px;
+          border-radius: 999px;
+          font-size: 23px;
+          font-weight: 700;
+          background: #ede8dc;
+          color: #3f4756;
+          border: 2px solid #dfd8ca;
+        }
+
+        .f4-cat.active {
+          background: #12264a;
+          color: #faf8f3;
+          border-color: #12264a;
+        }
+
+        .f4-index-preview {
+          background: #faf8f3;
+          border: 2px solid #dfd8ca;
+          border-radius: 22px;
+          padding: 24px 32px;
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+        }
+
+        .f4-mini-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding-bottom: 14px;
+          border-bottom: 2px solid #ede8dc;
+        }
+
+        .f4-mini-row:last-child {
+          padding-bottom: 0;
+          border-bottom: 0;
+        }
+
+        .f4-mini-left {
+          display: flex;
+          align-items: center;
+          gap: 18px;
+        }
+
+        .f4-num {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 24px;
+          font-weight: 700;
+          color: #965710;
+        }
+
+        .f4-mini-name {
+          font-size: 27px;
+          font-weight: 700;
+          color: #141923;
+        }
+
+        .f4-mini-cap {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          color: #3f4756;
+        }
+
+        .f4-drawer-card {
+          background: #ffffff;
+          border: 3px solid #12264a;
+          border-radius: 28px;
+          padding: 42px 44px;
+          box-shadow: 0 26px 64px rgba(18, 38, 74, 0.16);
+          display: flex;
+          flex-direction: column;
+          gap: 24px;
+          margin-top: auto;
+        }
+
+        .f4-drawer-head {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+
+        .f4-drawer-kicker {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 21px;
+          font-weight: 700;
+          color: #965710;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+        }
+
+        .f4-status-wrap {
+          position: relative;
+        }
+
+        .f4-joined-pill {
+          display: inline-block;
+          background: #e4f1ea;
+          color: #1d6344;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          padding: 10px 22px;
+          border-radius: 999px;
+        }
+
+        .f4-ripple {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          width: 84px;
+          height: 84px;
+          margin-left: -42px;
+          margin-top: -42px;
+          border-radius: 50%;
+          border: 3px solid #d4aa4f;
+          opacity: 0;
+          pointer-events: none;
+        }
+
+        .f4-drawer-title {
+          font-family: "Instrument Serif", serif;
+          font-size: 58px;
+          line-height: 1.02;
+          color: #141923;
+        }
+
+        .f4-drawer-desc {
+          font-size: 27px;
+          font-weight: 500;
+          line-height: 1.4;
+          color: #3f4756;
+        }
+
+        .f4-meter-box {
+          background: #faf8f3;
+          border: 2px solid #dfd8ca;
+          border-radius: 18px;
+          padding: 22px 26px;
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+
+        .f4-meter-top {
+          display: flex;
+          justify-content: space-between;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          color: #141923;
+        }
+
+        .f4-meter-track {
+          height: 16px;
+          background: #ede8dc;
+          border-radius: 999px;
+          overflow: hidden;
+        }
+
+        .f4-meter-fill {
+          width: 34%;
+          height: 100%;
+          background: #12264a;
+          border-radius: 999px;
+          transform-origin: left center;
+        }
+
+        .f4-drawer-events {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding-top: 14px;
+          border-top: 2px solid #ede8dc;
+          font-size: 24px;
+          font-weight: 600;
+          color: #12264a;
+        }
+
+        .f4-pts-tag {
+          display: inline-block;
+          background: #f6eedb;
+          color: #965710;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 21px;
+          font-weight: 700;
+          padding: 8px 18px;
+          border-radius: 999px;
+        }
+
+        .f4-cursor {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 48px;
+          height: 48px;
+          z-index: 50;
+          pointer-events: none;
+        }
+      </style>
+
+      <div data-hf-id="hf-ol7o" id="root" data-composition-id="04-club-index" data-width="1080" data-height="1920" data-duration="8.5">
+        <div data-hf-id="hf-o3cx" class="f4-bg" id="f4-bg-orb" data-layout-ignore></div>
+        <div data-hf-id="hf-itxs" class="f4-frame-rule" data-layout-ignore></div>
+
+        <div data-hf-id="hf-4ggn" class="f4-stage">
+          <div data-hf-id="hf-cyhj" id="f4-header">
+            <div data-hf-id="hf-v8hf" class="f4-topbar">
+              <span data-hf-id="hf-6egk" class="f4-kicker">Directory · 6 Campus Societies</span>
+              <span data-hf-id="hf-htgm" class="f4-folio">04 / 08</span>
+            </div>
+            <h1 data-hf-id="hf-77ai" class="f4-headline" id="f4-headline">
+              Inspect live capacity. <em data-hf-id="hf-69rn">Join in one tap.</em>
+            </h1>
+            <div data-hf-id="hf-5u4c" class="f4-search" id="f4-search">
+              <span data-hf-id="hf-vxix">Filter by club, category, or interest...</span>
+              <span data-hf-id="hf-402m" class="f4-search-count">6 OF 6 SHOWN</span>
+            </div>
+            <div data-hf-id="hf-77po" class="f4-cats">
+              <span data-hf-id="hf-f61d" class="f4-cat" id="f4-c1">All (6)</span>
+              <span data-hf-id="hf-0pkq" class="f4-cat active" id="f4-c2">Technology</span>
+              <span data-hf-id="hf-wkna" class="f4-cat" id="f4-c3">Strategy</span>
+              <span data-hf-id="hf-d9ch" class="f4-cat" id="f4-c4">Sustainability</span>
+            </div>
+          </div>
+
+          <div data-hf-id="hf-62iz" class="f4-index-preview" id="f4-list">
+            <div data-hf-id="hf-jvfl" class="f4-mini-row" id="f4-r1">
+              <div data-hf-id="hf-zmmg" class="f4-mini-left">
+                <span data-hf-id="hf-7snn" class="f4-num">01</span>
+                <span data-hf-id="hf-djh3" class="f4-mini-name">UM Chess Society</span>
+              </div>
+              <span data-hf-id="hf-mgrd" class="f4-mini-cap">2 / 80 seats</span>
+            </div>
+            <div data-hf-id="hf-ntjm" class="f4-mini-row" id="f4-r2">
+              <div data-hf-id="hf-tvb4" class="f4-mini-left">
+                <span data-hf-id="hf-701l" class="f4-num">03</span>
+                <span data-hf-id="hf-hlea" class="f4-mini-name">Varsity Athletics Collective</span>
+              </div>
+              <span data-hf-id="hf-rp01" class="f4-mini-cap">2 / 150 seats</span>
+            </div>
+            <div data-hf-id="hf-rrnn" class="f4-mini-row" id="f4-r3">
+              <div data-hf-id="hf-soe1" class="f4-mini-left">
+                <span data-hf-id="hf-5t4i" class="f4-num">06</span>
+                <span data-hf-id="hf-yhnv" class="f4-mini-name">Green Campus Initiative</span>
+              </div>
+              <span data-hf-id="hf-gn0n" class="f4-mini-cap">1 / 90 seats</span>
+            </div>
+          </div>
+
+          <div data-hf-id="hf-m89j" class="f4-drawer-card" id="f4-drawer">
+            <div data-hf-id="hf-3a9b" class="f4-drawer-head">
+              <span data-hf-id="hf-9b7q" class="f4-drawer-kicker">Society Drawer · #02</span>
+              <div data-hf-id="hf-zdq6" class="f4-status-wrap">
+                <span data-hf-id="hf-h11v" class="f4-joined-pill" id="f4-status">● JOINED ✓</span>
+                <div data-hf-id="hf-ofx3" class="f4-ripple" id="f4-rip1" data-layout-ignore></div>
+              </div>
+            </div>
+
+            <div data-hf-id="hf-knbk" class="f4-drawer-title">Computer Science Society</div>
+            <div data-hf-id="hf-deo0" class="f4-drawer-desc">
+              Student-run coding and software guild hosting hackathons, AI &amp; open-source sprints, and systems workshops.
+            </div>
+
+            <div data-hf-id="hf-e6vi" class="f4-meter-box">
+              <div data-hf-id="hf-t6fg" class="f4-meter-top">
+                <span data-hf-id="hf-3juz">Active Enrolment</span>
+                <span data-hf-id="hf-l6tj" id="f4-seat-count">4 / 120 Members</span>
+              </div>
+              <div data-hf-id="hf-cayc" class="f4-meter-track">
+                <div data-hf-id="hf-chri" class="f4-meter-fill" id="f4-meter-fill"></div>
+              </div>
+            </div>
+
+            <div data-hf-id="hf-u8h1" class="f4-drawer-events" id="f4-upcoming">
+              <span data-hf-id="hf-ooqw">Upcoming: Winter Campus Hackathon</span>
+              <span data-hf-id="hf-lnke" class="f4-pts-tag" id="f4-pts-tag">+30 PTS</span>
+            </div>
+          </div>
+        </div>
+
+        <div data-hf-id="hf-25a7" class="f4-cursor" id="f4-cursor" data-layout-ignore>
+          <svg data-hf-id="hf-dc68" viewBox="0 0 36 36" width="48" height="48" fill="none">
+            <path data-hf-id="hf-jzao"
+              d="M6 4L29 15.5L18.5 19.2L14.5 30L6 4Z"
+              fill="#12264A"
+              stroke="#FAF8F3"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+      </div>
+
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        const statusEl = document.getElementById("f4-status");
+        const countEl = document.getElementById("f4-seat-count");
+
+        // Ambient glow
+        tl.fromTo("#f4-bg-orb", { scale: 1.0, y: 12 }, { scale: 1.06, y: -14, duration: 8, ease: "sine.inOut" }, 0);
+
+        // Header + Search + Category tabs
+        tl.fromTo("#f4-header", { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 0.05);
+        tl.fromTo(["#f4-c1", "#f4-c2", "#f4-c3", "#f4-c4"], { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, stagger: 0.07, ease: "power3.out" }, 0.45);
+
+        // Directory preview rows assemble
+        tl.fromTo("#f4-list", { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 0.85);
+        tl.fromTo(["#f4-r1", "#f4-r2", "#f4-r3"], { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, stagger: 0.1, ease: "power2.out" }, 1.05);
+
+        // Cursor taps Technology filter tab at 2.0s
+        tl.fromTo("#f4-cursor", { x: 840, y: 290, opacity: 0 }, { x: 255, y: 432, opacity: 1, duration: 0.65, ease: "power3.out" }, 1.35);
+        tl.to("#f4-cursor", { scale: 0.86, duration: 0.08, yoyo: true, repeat: 1, ease: "power2.in" }, 2.05);
+        tl.to("#f4-c2", { scale: 0.94, duration: 0.08, yoyo: true, repeat: 1, ease: "power2.in" }, 2.05);
+
+        // Society Drawer #02 slides up cleanly at 2.35s (starting in pre-join state, mutating on click!)
+        const joinState = { joined: 0 };
+        tl.fromTo(
+          joinState,
+          { joined: 0 },
+          {
+            joined: 1,
+            duration: 4.5,
+            ease: "none",
+            onUpdate: () => {
+              // Flip at local t >= 4.4s (progress >= (4.4 - 0) / 4.5 -> handled via separate trigger below)
+            },
+          },
+          0
+        );
+
+        // Explicit seek-safe state before/after click at 4.35s
+        const btnProxy = { v: 0 };
+        tl.fromTo(
+          btnProxy,
+          { v: 0 },
+          {
+            v: 1,
+            duration: 0.04,
+            onUpdate: () => {
+              const isJoined = btnProxy.v >= 0.5;
+              statusEl.textContent = isJoined ? "● JOINED ✓" : "Join Club";
+              statusEl.style.background = isJoined ? "#e4f1ea" : "#12264a";
+              statusEl.style.color = isJoined ? "#1d6344" : "#faf8f3";
+              countEl.textContent = isJoined ? "4 / 120 Members" : "3 / 120 Members";
+            },
+          },
+          3.55
+        );
+
+        tl.fromTo(
+          "#f4-drawer",
+          { y: 110, opacity: 0, scale: 0.95 },
+          { y: 0, opacity: 1, scale: 1, duration: 0.7, ease: "power3.out" },
+          2.3
+        );
+        tl.fromTo("#f4-meter-fill", { scaleX: 0.25 }, { scaleX: 0.72, duration: 0.65, ease: "power2.out" }, 2.75);
+
+        // Cursor travels to Join Club button on drawer and clicks at 3.5s (before poster 3.8s!)
+        tl.to("#f4-cursor", { x: 878, y: 1382, duration: 0.65, ease: "power3.inOut" }, 2.8);
+        tl.to("#f4-cursor", { scale: 0.84, duration: 0.09, yoyo: true, repeat: 1, ease: "power2.in" }, 3.5);
+        tl.to("#f4-status", { scale: 0.93, duration: 0.09, yoyo: true, repeat: 1, ease: "power2.in" }, 3.5);
+        tl.fromTo("#f4-rip1", { scale: 0.2, opacity: 0.95 }, { scale: 2.8, opacity: 0, duration: 0.6, ease: "power2.out" }, 3.54);
+        tl.to("#f4-meter-fill", { scaleX: 1, duration: 0.75, ease: "power3.out" }, 3.6);
+
+        // Upcoming event row draws focus across remaining window (4.5s -> 7.6s)
+        tl.fromTo("#f4-upcoming", { opacity: 0.75, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 4.6);
+        tl.to("#f4-cursor", { x: 880, y: 1715, duration: 1.2, ease: "power2.inOut" }, 5.1);
+        tl.fromTo("#f4-pts-tag", { scale: 1 }, { scale: 1.08, duration: 0.5, yoyo: true, repeat: 2, ease: "sine.inOut" }, 6.1);
+
+        window.__timelines["04-club-index"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Instrument Serif";
+          src: url("assets/fonts/instrument-serif-400.woff2") format("woff2");
+          font-weight: 400;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Instrument Serif";
+          src: url("assets/fonts/instrument-serif-400-italic.woff2") format("woff2");
+          font-weight: 400;
+          font-style: italic;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-500.woff2") format("woff2");
+          font-weight: 500;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-600.woff2") format("woff2");
+          font-weight: 600;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-700.woff2") format("woff2");
+          font-weight: 700;
+          font-style: normal;
+        }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          overflow: hidden;
+          background: #f6f3ec;
+          color: #141923;
+          font-family: "Plus Jakarta Sans", sans-serif;
+        }
+
+        .f1-bg {
+          position: absolute;
+          inset: -60px;
+          background:
+            radial-gradient(circle at 18% 14%, rgba(182, 138, 46, 0.24), rgba(182, 138, 46, 0) 46%),
+            radial-gradient(circle at 86% 84%, rgba(18, 38, 74, 0.16), rgba(18, 38, 74, 0) 50%),
+            #f6f3ec;
+        }
+
+        .f1-grid {
+          position: absolute;
+          inset: 48px;
+          border: 2px solid #dfd8ca;
+          border-radius: 28px;
+          pointer-events: none;
+        }
+
+        .f1-ghost {
+          position: absolute;
+          bottom: 120px;
+          left: -20px;
+          font-family: "Instrument Serif", serif;
+          font-size: 230px;
+          line-height: 0.85;
+          color: rgba(18, 38, 74, 0.055);
+          letter-spacing: -0.03em;
+          white-space: nowrap;
+          pointer-events: none;
+        }
+
+        .f1-stage {
+          position: absolute;
+          inset: 0;
+          padding: 86px 76px 86px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+        }
+
+        .f1-topbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding-bottom: 24px;
+          border-bottom: 2px solid #dfd8ca;
+        }
+
+        .f1-kicker {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: #965710;
+        }
+
+        .f1-folio {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          color: #3f4756;
+          letter-spacing: 0.08em;
+        }
+
+        .f1-chaos-row {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 16px;
+          margin-top: 32px;
+        }
+
+        .f1-chaos-chip {
+          position: relative;
+          display: inline-block;
+          background: #ede8dc;
+          border: 2px dashed #c4bba8;
+          border-radius: 999px;
+          padding: 14px 26px;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          color: #68707e;
+          overflow: hidden;
+        }
+
+        .f1-strike {
+          position: absolute;
+          left: 18px;
+          right: 18px;
+          top: 50%;
+          height: 3px;
+          background: #9a2a2a;
+          transform-origin: left center;
+          pointer-events: none;
+        }
+
+        .f1-hero-card {
+          background: #ffffff;
+          border: 3px solid #dfd8ca;
+          border-radius: 30px;
+          padding: 52px 48px;
+          box-shadow: 0 26px 64px rgba(18, 38, 74, 0.11);
+          display: flex;
+          flex-direction: column;
+          gap: 32px;
+        }
+
+        .f1-brand-row {
+          display: flex;
+          align-items: center;
+          gap: 22px;
+        }
+
+        .f1-crest-box {
+          width: 84px;
+          height: 84px;
+          border-radius: 20px;
+          background: #faf8f3;
+          border: 2px solid #dfd8ca;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .f1-crest-box img {
+          width: 60px;
+          height: 60px;
+          object-fit: contain;
+        }
+
+        .f1-brand-name {
+          font-family: "Instrument Serif", serif;
+          font-size: 58px;
+          line-height: 1;
+          color: #12264a;
+        }
+
+        .f1-brand-sub {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 21px;
+          font-weight: 700;
+          color: #965710;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          margin-top: 6px;
+        }
+
+        .f1-headline {
+          font-family: "Instrument Serif", serif;
+          font-size: 90px;
+          line-height: 1.1;
+          letter-spacing: -0.02em;
+          color: #141923;
+        }
+
+        .f1-headline em {
+          display: inline-block;
+          font-style: italic;
+          color: #12264a;
+          background: #f6eedb;
+          padding: 2px 18px 6px;
+          margin-top: 6px;
+          border-radius: 14px;
+        }
+
+        .f1-subcopy {
+          font-size: 30px;
+          font-weight: 500;
+          line-height: 1.42;
+          color: #3f4756;
+        }
+
+        .f1-pillars {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 18px;
+          padding-top: 26px;
+          border-top: 2px solid #ede8dc;
+        }
+
+        .f1-pillar {
+          background: #faf8f3;
+          border: 2px solid #dfd8ca;
+          border-radius: 18px;
+          padding: 20px 18px;
+        }
+
+        .f1-pillar-num {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 34px;
+          font-weight: 700;
+          color: #12264a;
+        }
+
+        .f1-pillar-lbl {
+          font-size: 23px;
+          font-weight: 600;
+          color: #3f4756;
+          margin-top: 6px;
+        }
+
+        .f1-bottom-banner {
+          background: #12264a;
+          color: #faf8f3;
+          border-radius: 22px;
+          padding: 26px 36px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          border: 2px solid #b68a2e;
+        }
+
+        .f1-banner-left {
+          font-size: 27px;
+          font-weight: 700;
+          color: #faf8f3;
+        }
+
+        .f1-banner-tag {
+          display: inline-block;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 21px;
+          font-weight: 700;
+          color: #141923;
+          background: #d4aa4f;
+          padding: 10px 20px;
+          border-radius: 999px;
+          letter-spacing: 0.06em;
+        }
+      </style>
+
+      <div data-hf-id="hf-svwp" id="root" data-composition-id="01-hook" data-width="1080" data-height="1920" data-duration="6.5">
+        <div data-hf-id="hf-is6j" class="f1-bg" id="f1-bg-orb" data-layout-ignore></div>
+        <div data-hf-id="hf-1d2u" class="f1-ghost" id="f1-ghost" data-layout-ignore>ALMANAC</div>
+        <div data-hf-id="hf-dj91" class="f1-grid" data-layout-ignore></div>
+
+        <div data-hf-id="hf-khfa" class="f1-stage">
+          <div data-hf-id="hf-yeow">
+            <div data-hf-id="hf-hxh6" class="f1-topbar" id="f1-topbar">
+              <span data-hf-id="hf-0rdw" class="f1-kicker">Universiti Malaya · Campus Almanac</span>
+              <span data-hf-id="hf-45eg" class="f1-folio">01 / 08</span>
+            </div>
+
+            <div data-hf-id="hf-vmjl" class="f1-chaos-row" id="f1-chaos">
+              <span data-hf-id="hf-6umy" class="f1-chaos-chip" id="f1-c1">Lost chat RSVP links<span data-hf-id="hf-jyk4" class="f1-strike" data-layout-ignore></span></span>
+              <span data-hf-id="hf-j2n2" class="f1-chaos-chip" id="f1-c2">Attendance_v4.xlsx<span data-hf-id="hf-csek" class="f1-strike" data-layout-ignore></span></span>
+              <span data-hf-id="hf-71se" class="f1-chaos-chip" id="f1-c3">Scattered club forms<span data-hf-id="hf-blhh" class="f1-strike" data-layout-ignore></span></span>
+              <span data-hf-id="hf-qpgu" class="f1-chaos-chip" id="f1-c4">Manual points tally<span data-hf-id="hf-bzsi" class="f1-strike" data-layout-ignore></span></span>
+              <span data-hf-id="hf-hr06" class="f1-chaos-chip" id="f1-c5">Missed renewal dates<span data-hf-id="hf-dzbn" class="f1-strike" data-layout-ignore></span></span>
+            </div>
+          </div>
+
+          <div data-hf-id="hf-bibv" class="f1-hero-card" id="f1-hero">
+            <div data-hf-id="hf-4vkh" class="f1-brand-row" id="f1-brand">
+              <div data-hf-id="hf-cidm" class="f1-crest-box" id="f1-crest">
+                <img data-hf-id="hf-j20a" src="assets/clubhub-logo.png" alt="ClubHub crest" />
+              </div>
+              <div data-hf-id="hf-y7yw">
+                <div data-hf-id="hf-j698" class="f1-brand-name">ClubHub</div>
+                <div data-hf-id="hf-llil" class="f1-brand-sub">UM Society Management</div>
+              </div>
+            </div>
+
+            <h1 data-hf-id="hf-k0my" class="f1-headline" id="f1-headline">
+              Every society, event &amp; pass — <em data-hf-id="hf-gypb" id="f1-hl-em">in one hub.</em>
+            </h1>
+
+            <p data-hf-id="hf-x0uv" class="f1-subcopy" id="f1-subcopy">
+              Discover campus communities, reserve event seats, earn loyalty tiers, and run club operations effortlessly.
+            </p>
+
+            <div data-hf-id="hf-6ynf" class="f1-pillars">
+              <div data-hf-id="hf-rb4j" class="f1-pillar" id="f1-p1">
+                <div data-hf-id="hf-hzq9" class="f1-pillar-num">06</div>
+                <div data-hf-id="hf-um3t" class="f1-pillar-lbl">UM Societies</div>
+              </div>
+              <div data-hf-id="hf-in8o" class="f1-pillar" id="f1-p2">
+                <div data-hf-id="hf-x3h5" class="f1-pillar-num">AI</div>
+                <div data-hf-id="hf-pap5" class="f1-pillar-lbl">Club Advisor</div>
+              </div>
+              <div data-hf-id="hf-jewh" class="f1-pillar" id="f1-p3">
+                <div data-hf-id="hf-2kmx" class="f1-pillar-num">3×</div>
+                <div data-hf-id="hf-b868" class="f1-pillar-lbl">Loyalty Tiers</div>
+              </div>
+            </div>
+          </div>
+
+          <div data-hf-id="hf-hvy0" class="f1-bottom-banner" id="f1-banner">
+            <span data-hf-id="hf-v3r6" class="f1-banner-left">Student Portal + Officer Operations Desk</span>
+            <span data-hf-id="hf-daqa" class="f1-banner-tag" id="f1-live-tag">LIVE DEMO</span>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        const tl = gsap.timeline({ paused: true });
+
+        // Ambient depth layer drift across full 6s
+        tl.fromTo("#f1-bg-orb", { scale: 1.0, x: -12 }, { scale: 1.06, x: 16, duration: 6, ease: "sine.inOut" }, 0);
+        tl.fromTo("#f1-ghost", { x: 0 }, { x: -48, duration: 6, ease: "none" }, 0);
+
+        // t=0: topbar and first two chips visible immediately (no empty frame 0)
+        tl.fromTo("#f1-topbar", { opacity: 0.85, y: -8 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0);
+        tl.fromTo("#f1-c1", { scale: 0.9, opacity: 0.9 }, { scale: 1, opacity: 1, duration: 0.35, ease: "power3.out" }, 0);
+        tl.fromTo("#f1-c2", { scale: 0.85, opacity: 0.7 }, { scale: 1, opacity: 1, duration: 0.35, ease: "power3.out" }, 0.08);
+        tl.fromTo("#f1-c3", { scale: 0, opacity: 0, y: 16 }, { scale: 1, opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.22);
+        tl.fromTo("#f1-c4", { scale: 0, opacity: 0, y: 16 }, { scale: 1, opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.36);
+        tl.fromTo("#f1-c5", { scale: 0, opacity: 0, y: 16 }, { scale: 1, opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.50);
+
+        // Strike-through sweeps across old scattered chaos at 0.95s
+        tl.fromTo(
+          "#f1-chaos .f1-strike",
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.45, stagger: 0.07, ease: "power2.out" },
+          0.95
+        );
+        tl.to("#f1-chaos", { opacity: 0.72, scale: 0.98, duration: 0.5, ease: "power2.out" }, 1.25);
+
+        // Almanac Hero Card arrives cleanly
+        tl.fromTo(
+          "#f1-hero",
+          { y: 64, opacity: 0, scale: 0.95 },
+          { y: 0, opacity: 1, scale: 1, duration: 0.65, ease: "power3.out" },
+          1.35
+        );
+        tl.fromTo("#f1-crest", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "power3.out" }, 1.6);
+        tl.fromTo("#f1-headline", { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 1.85);
+        tl.fromTo("#f1-hl-em", { scale: 0.92 }, { scale: 1, duration: 0.45, ease: "power3.out" }, 2.15);
+        tl.fromTo("#f1-subcopy", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power2.out" }, 2.45);
+
+        // Three pillars cascade
+        tl.fromTo("#f1-p1", { y: 24, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, 2.95);
+        tl.fromTo("#f1-p2", { y: 24, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, 3.18);
+        tl.fromTo("#f1-p3", { y: 24, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, 3.41);
+
+        // Bottom banner locks in + live badge gentle emphasis through 5.8s
+        tl.fromTo("#f1-banner", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 3.95);
+        tl.fromTo(
+          "#f1-live-tag",
+          { scale: 0.88 },
+          { scale: 1.05, duration: 0.55, yoyo: true, repeat: 2, ease: "sine.inOut" },
+          4.45
+        );
+
+        window.__timelines["01-hook"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

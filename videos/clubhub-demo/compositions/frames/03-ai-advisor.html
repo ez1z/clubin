@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Instrument Serif";
+          src: url("assets/fonts/instrument-serif-400.woff2") format("woff2");
+          font-weight: 400;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Instrument Serif";
+          src: url("assets/fonts/instrument-serif-400-italic.woff2") format("woff2");
+          font-weight: 400;
+          font-style: italic;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-500.woff2") format("woff2");
+          font-weight: 500;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-600.woff2") format("woff2");
+          font-weight: 600;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-700.woff2") format("woff2");
+          font-weight: 700;
+          font-style: normal;
+        }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          overflow: hidden;
+          background: #f6f3ec;
+          color: #141923;
+          font-family: "Plus Jakarta Sans", sans-serif;
+        }
+
+        .f3-bg {
+          position: absolute;
+          inset: -60px;
+          background:
+            radial-gradient(circle at 20% 20%, rgba(182, 138, 46, 0.22), rgba(182, 138, 46, 0) 46%),
+            radial-gradient(circle at 85% 78%, rgba(29, 99, 68, 0.16), rgba(29, 99, 68, 0) 48%),
+            #f6f3ec;
+        }
+
+        .f3-frame-rule {
+          position: absolute;
+          inset: 48px;
+          border: 2px solid #dfd8ca;
+          border-radius: 28px;
+          pointer-events: none;
+        }
+
+        .f3-stage {
+          position: absolute;
+          inset: 0;
+          padding: 82px 76px;
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-start;
+          gap: 34px;
+        }
+
+        .f3-topbar {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding-bottom: 20px;
+          border-bottom: 2px solid #dfd8ca;
+        }
+
+        .f3-kicker {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: #965710;
+        }
+
+        .f3-folio {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          color: #3f4756;
+        }
+
+        .f3-headline {
+          font-family: "Instrument Serif", serif;
+          font-size: 78px;
+          line-height: 1.02;
+          letter-spacing: -0.02em;
+          color: #141923;
+          margin-top: 22px;
+        }
+
+        .f3-headline em {
+          font-style: italic;
+          color: #12264a;
+        }
+
+        .f3-prompt-card {
+          background: #ffffff;
+          border: 2px solid #dfd8ca;
+          border-radius: 26px;
+          padding: 34px 38px;
+          box-shadow: 0 18px 48px rgba(18, 38, 74, 0.08);
+          display: flex;
+          flex-direction: column;
+          gap: 18px;
+        }
+
+        .f3-prompt-lbl {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 20px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          color: #3f4756;
+        }
+
+        .f3-textarea {
+          background: #faf8f3;
+          border: 2px solid #12264a;
+          border-radius: 16px;
+          padding: 20px 24px;
+          font-size: 27px;
+          font-weight: 600;
+          color: #141923;
+          line-height: 1.38;
+          min-height: 112px;
+        }
+
+        .f3-chips {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 12px;
+        }
+
+        .f3-chip {
+          display: inline-block;
+          padding: 12px 22px;
+          border-radius: 999px;
+          font-size: 22px;
+          font-weight: 700;
+          border: 2px solid #dfd8ca;
+          background: #faf8f3;
+          color: #3f4756;
+        }
+
+        .f3-chip.selected {
+          background: #12264a;
+          color: #faf8f3;
+          border-color: #12264a;
+        }
+
+        .f3-gen-wrap {
+          position: relative;
+        }
+
+        .f3-gen-btn {
+          background: #12264a;
+          color: #faf8f3;
+          border-radius: 16px;
+          padding: 18px 26px;
+          font-size: 25px;
+          font-weight: 700;
+          text-align: center;
+        }
+
+        .f3-ripple {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          width: 92px;
+          height: 92px;
+          margin-left: -46px;
+          margin-top: -46px;
+          border-radius: 50%;
+          border: 3px solid #d4aa4f;
+          opacity: 0;
+          pointer-events: none;
+        }
+
+        .f3-matches {
+          display: flex;
+          flex-direction: column;
+          gap: 24px;
+          margin-top: auto;
+        }
+
+        .f3-match-card {
+          background: #ffffff;
+          border: 2px solid #dfd8ca;
+          border-radius: 24px;
+          padding: 32px 38px;
+          box-shadow: 0 18px 46px rgba(18, 38, 74, 0.09);
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+        }
+
+        .f3-match-card.featured {
+          border: 3px solid #b68a2e;
+        }
+
+        .f3-match-top {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+
+        .f3-match-tag {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 21px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          color: #965710;
+          text-transform: uppercase;
+        }
+
+        .f3-fit-pill {
+          display: inline-block;
+          background: #f6eedb;
+          color: #965710;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 20px;
+          font-weight: 700;
+          padding: 8px 16px;
+          border-radius: 999px;
+        }
+
+        .f3-match-title {
+          font-family: "Instrument Serif", serif;
+          font-size: 48px;
+          line-height: 1.05;
+          color: #141923;
+        }
+
+        .f3-match-desc {
+          font-size: 25px;
+          font-weight: 500;
+          line-height: 1.38;
+          color: #3f4756;
+        }
+
+        .f3-match-foot {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding-top: 14px;
+          border-top: 2px solid #ede8dc;
+        }
+
+        .f3-seats {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          color: #3f4756;
+        }
+
+        .f3-join-btn {
+          display: inline-block;
+          background: #12264a;
+          color: #faf8f3;
+          font-size: 23px;
+          font-weight: 700;
+          padding: 12px 28px;
+          border-radius: 14px;
+        }
+
+        .f3-cursor {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 48px;
+          height: 48px;
+          z-index: 50;
+          pointer-events: none;
+        }
+      </style>
+
+      <div data-hf-id="hf-tug1" id="root" data-composition-id="03-ai-advisor" data-width="1080" data-height="1920" data-duration="8.5">
+        <div data-hf-id="hf-wpmb" class="f3-bg" id="f3-bg-orb" data-layout-ignore></div>
+        <div data-hf-id="hf-6f51" class="f3-frame-rule" data-layout-ignore></div>
+
+        <div data-hf-id="hf-gg24" class="f3-stage">
+          <div data-hf-id="hf-ydia" id="f3-header">
+            <div data-hf-id="hf-8bmm" class="f3-topbar">
+              <span data-hf-id="hf-cyc6" class="f3-kicker">AI Club Advisor · Smart Discovery</span>
+              <span data-hf-id="hf-77q0" class="f3-folio">03 / 08</span>
+            </div>
+            <h1 data-hf-id="hf-83r1" class="f3-headline" id="f3-headline">
+              Share your interests. <em data-hf-id="hf-k0ui">Get tailored matches.</em>
+            </h1>
+          </div>
+
+          <div data-hf-id="hf-vc8n" class="f3-prompt-card" id="f3-prompt">
+            <span data-hf-id="hf-ixsf" class="f3-prompt-lbl">What skills or impact areas interest you?</span>
+            <div data-hf-id="hf-t4uh" class="f3-textarea" id="f3-query">
+              “I enjoy coding, AI hackathons, and campus sustainability initiatives”
+            </div>
+            <div data-hf-id="hf-7rzv" class="f3-chips">
+              <span data-hf-id="hf-ts0e" class="f3-chip selected" id="f3-chip-1">✦ Coding &amp; Hackathons</span>
+              <span data-hf-id="hf-8rs4" class="f3-chip selected" id="f3-chip-2">✦ Sustainability &amp; SDG</span>
+              <span data-hf-id="hf-b65m" class="f3-chip" id="f3-chip-3">Arts &amp; Zines</span>
+            </div>
+            <div data-hf-id="hf-5y25" class="f3-gen-wrap">
+              <div data-hf-id="hf-ea1p" class="f3-gen-btn" id="f3-gen-btn">Generate Recommendations</div>
+              <div data-hf-id="hf-3wmd" class="f3-ripple" id="f3-rip1" data-layout-ignore></div>
+            </div>
+          </div>
+
+          <div data-hf-id="hf-zui2" class="f3-matches" id="f3-matches">
+            <div data-hf-id="hf-04iz" class="f3-match-card featured" id="f3-match-1">
+              <div data-hf-id="hf-14sv" class="f3-match-top">
+                <span data-hf-id="hf-b7jg" class="f3-match-tag">Match 01 · Technology</span>
+                <span data-hf-id="hf-z2az" class="f3-fit-pill" id="f3-fit-1">TOP FIT</span>
+              </div>
+              <div data-hf-id="hf-g7vl" class="f3-match-title">Computer Science Society</div>
+              <div data-hf-id="hf-mx51" class="f3-match-desc">
+                Matched on coding, AI &amp; open-source sprints, and Winter Campus Hackathon.
+              </div>
+              <div data-hf-id="hf-rk06" class="f3-match-foot">
+                <span data-hf-id="hf-oxhh" class="f3-seats">3 / 120 seats enrolled</span>
+                <span data-hf-id="hf-azio" class="f3-join-btn" id="f3-join-1">Join Society &rarr;</span>
+              </div>
+            </div>
+
+            <div data-hf-id="hf-g56m" class="f3-match-card" id="f3-match-2">
+              <div data-hf-id="hf-s4vj" class="f3-match-top">
+                <span data-hf-id="hf-4enk" class="f3-match-tag">Match 02 · Sustainability</span>
+                <span data-hf-id="hf-4q3v" class="f3-fit-pill" id="f3-fit-2">SDG 11 FIT</span>
+              </div>
+              <div data-hf-id="hf-9gu2" class="f3-match-title">Green Campus Initiative</div>
+              <div data-hf-id="hf-1dde" class="f3-match-desc">
+                Matched on zero-waste campus audits, composting, and SDG community outreach.
+              </div>
+              <div data-hf-id="hf-fua2" class="f3-match-foot">
+                <span data-hf-id="hf-tbnx" class="f3-seats">1 / 90 seats enrolled</span>
+                <span data-hf-id="hf-ux1a" class="f3-join-btn">Join Society &rarr;</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div data-hf-id="hf-8o9x" class="f3-cursor" id="f3-cursor" data-layout-ignore>
+          <svg data-hf-id="hf-dc68" viewBox="0 0 36 36" width="48" height="48" fill="none">
+            <path data-hf-id="hf-jzao"
+              d="M6 4L29 15.5L18.5 19.2L14.5 30L6 4Z"
+              fill="#12264A"
+              stroke="#FAF8F3"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+      </div>
+
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        const queryEl = document.getElementById("f3-query");
+        const genBtnEl = document.getElementById("f3-gen-btn");
+        const fullPrompt = "“I enjoy coding, AI hackathons, and campus sustainability initiatives”";
+
+        // Ambient drift
+        tl.fromTo("#f3-bg-orb", { scale: 1.0, x: 10 }, { scale: 1.06, x: -16, duration: 8, ease: "sine.inOut" }, 0);
+
+        // Header + Prompt card entrance
+        tl.fromTo("#f3-header", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power3.out" }, 0.05);
+        tl.fromTo("#f3-prompt", { y: 44, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: "power3.out" }, 0.35);
+
+        //Deterministic seek-safe prompt typing across 0.8s -> 2.3s
+        const typeState = { chars: 0 };
+        tl.fromTo(
+          typeState,
+          { chars: 0 },
+          {
+            chars: fullPrompt.length,
+            duration: 1.45,
+            ease: "none",
+            onUpdate: () => {
+              const n = Math.max(1, Math.round(typeState.chars));
+              queryEl.textContent = fullPrompt.slice(0, n);
+            },
+          },
+          0.8
+        );
+
+        // Chips pop in staggered
+        tl.fromTo("#f3-chip-1", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "power3.out" }, 1.85);
+        tl.fromTo("#f3-chip-2", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "power3.out" }, 2.05);
+        tl.fromTo("#f3-chip-3", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "power3.out" }, 2.22);
+
+        // Cursor arrives and clicks Generate Recommendations at 3.15s
+        tl.fromTo("#f3-cursor", { x: 860, y: 480, opacity: 0 }, { x: 540, y: 678, opacity: 1, duration: 0.65, ease: "power3.out" }, 2.4);
+        tl.to("#f3-cursor", { scale: 0.85, duration: 0.09, yoyo: true, repeat: 1, ease: "power2.in" }, 3.15);
+        tl.to("#f3-gen-btn", { scale: 0.96, duration: 0.09, yoyo: true, repeat: 1, ease: "power2.in" }, 3.15);
+        tl.fromTo("#f3-rip1", { scale: 0.2, opacity: 0.95 }, { scale: 3.2, opacity: 0, duration: 0.6, ease: "power2.out" }, 3.2);
+
+        const genState = { done: 0 };
+        tl.fromTo(
+          genState,
+          { done: 0 },
+          {
+            done: 1,
+            duration: 0.05,
+            onUpdate: () => {
+              genBtnEl.textContent =
+                genState.done >= 0.5
+                  ? "Generate Recommendations → 2 Matches"
+                  : "Generate Recommendations";
+            },
+          },
+          3.25
+        );
+
+        // Ranked society match cards cascade in
+        tl.fromTo(
+          "#f3-match-1",
+          { y: 72, opacity: 0, scale: 0.95 },
+          { y: 0, opacity: 1, scale: 1, duration: 0.65, ease: "power3.out" },
+          3.6
+        );
+        tl.fromTo("#f3-fit-1", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "power3.out" }, 4.05);
+
+        tl.fromTo(
+          "#f3-match-2",
+          { y: 72, opacity: 0, scale: 0.95 },
+          { y: 0, opacity: 1, scale: 1, duration: 0.65, ease: "power3.out" },
+          4.45
+        );
+        tl.fromTo("#f3-fit-2", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "power3.out" }, 4.9);
+
+        // Cursor glides down to Computer Science Society's Join Society button and taps
+        tl.to("#f3-cursor", { x: 845, y: 1365, duration: 1.05, ease: "power2.inOut" }, 5.4);
+        tl.to("#f3-cursor", { scale: 0.86, duration: 0.09, yoyo: true, repeat: 1, ease: "power2.in" }, 6.65);
+        tl.to("#f3-join-1", { scale: 1.06, backgroundColor: "#1d6344", duration: 0.45, ease: "power3.out" }, 6.75);
+        tl.to("#f3-cursor", { x: 865, y: 1382, duration: 0.7, ease: "sine.inOut" }, 7.2);
+
+        window.__timelines["03-ai-advisor"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

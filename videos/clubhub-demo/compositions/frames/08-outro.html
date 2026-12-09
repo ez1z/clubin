@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Instrument Serif";
+          src: url("assets/fonts/instrument-serif-400.woff2") format("woff2");
+          font-weight: 400;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Instrument Serif";
+          src: url("assets/fonts/instrument-serif-400-italic.woff2") format("woff2");
+          font-weight: 400;
+          font-style: italic;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-500.woff2") format("woff2");
+          font-weight: 500;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-600.woff2") format("woff2");
+          font-weight: 600;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: "Plus Jakarta Sans";
+          src: url("assets/fonts/plus-jakarta-sans-700.woff2") format("woff2");
+          font-weight: 700;
+          font-style: normal;
+        }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          overflow: hidden;
+          background: #0b1933;
+          color: #faf8f3;
+          font-family: "Plus Jakarta Sans", sans-serif;
+        }
+
+        .f8-bg {
+          position: absolute;
+          inset: -60px;
+          background:
+            radial-gradient(circle at 50% 38%, rgba(212, 170, 79, 0.30), rgba(212, 170, 79, 0) 54%),
+            radial-gradient(circle at 20% 85%, rgba(18, 38, 74, 0.68), rgba(18, 38, 74, 0) 55%),
+            #0b1933;
+        }
+
+        .f8-border {
+          position: absolute;
+          inset: 52px;
+          border: 2px solid rgba(212, 170, 79, 0.45);
+          border-radius: 32px;
+          pointer-events: none;
+        }
+
+        .f8-stage {
+          position: absolute;
+          inset: 0;
+          padding: 96px 84px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: space-between;
+          text-align: center;
+        }
+
+        .f8-top-kicker {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 22px;
+          font-weight: 700;
+          letter-spacing: 0.16em;
+          text-transform: uppercase;
+          color: #d4aa4f;
+        }
+
+        .f8-center {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 28px;
+          width: 100%;
+        }
+
+        .f8-crest-medallion {
+          width: 164px;
+          height: 164px;
+          border-radius: 40px;
+          background: #faf8f3;
+          border: 4px solid #d4aa4f;
+          box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .f8-crest-medallion img {
+          width: 118px;
+          height: 118px;
+          object-fit: contain;
+        }
+
+        .f8-wordmark {
+          font-family: "Instrument Serif", serif;
+          font-size: 132px;
+          line-height: 0.92;
+          letter-spacing: -0.025em;
+          color: #ffffff;
+        }
+
+        .f8-tagline {
+          font-family: "Instrument Serif", serif;
+          font-style: italic;
+          font-size: 46px;
+          line-height: 1.18;
+          color: #f6eedb;
+          max-width: 780px;
+        }
+
+        .f8-pills {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 16px;
+          margin-top: 12px;
+        }
+
+        .f8-pill {
+          display: inline-block;
+          background: rgba(250, 248, 243, 0.12);
+          border: 2px solid rgba(212, 170, 79, 0.45);
+          color: #faf8f3;
+          font-size: 24px;
+          font-weight: 600;
+          padding: 14px 26px;
+          border-radius: 999px;
+        }
+
+        .f8-url-card {
+          background: #faf8f3;
+          color: #12264a;
+          border: 3px solid #d4aa4f;
+          border-radius: 24px;
+          padding: 26px 44px;
+          margin-top: 18px;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          width: 100%;
+        }
+
+        .f8-url-lbl {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 20px;
+          font-weight: 700;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: #965710;
+        }
+
+        .f8-url {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 36px;
+          font-weight: 700;
+          color: #12264a;
+        }
+
+        .f8-footer {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 21px;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          color: #e8edf6;
+        }
+      </style>
+
+      <div data-hf-id="hf-h7od" id="root" data-composition-id="08-outro" data-width="1080" data-height="1920" data-duration="6">
+        <div data-hf-id="hf-nxnd" class="f8-bg" id="f8-bg-orb" data-layout-ignore></div>
+        <div data-hf-id="hf-39ij" class="f8-border" id="f8-border" data-layout-ignore></div>
+
+        <div data-hf-id="hf-2akb" class="f8-stage">
+          <div data-hf-id="hf-8t3y" class="f8-top-kicker" id="f8-kicker">Universiti Malaya · Edition 2026</div>
+
+          <div data-hf-id="hf-ia2a" class="f8-center" id="f8-lockup" data-hold>
+            <div data-hf-id="hf-55aq" class="f8-crest-medallion" id="f8-crest">
+              <img data-hf-id="hf-j20a" src="assets/clubhub-logo.png" alt="ClubHub crest" />
+            </div>
+
+            <div data-hf-id="hf-jl2l" class="f8-wordmark" id="f8-wordmark">ClubHub</div>
+            <div data-hf-id="hf-66og" class="f8-tagline" id="f8-tagline">
+              Every campus society, event, and member pass — in one Almanac.
+            </div>
+
+            <div data-hf-id="hf-pqfp" class="f8-pills">
+              <span data-hf-id="hf-5p12" class="f8-pill" id="f8-pill-1">Student Portal &amp; AI Advisor</span>
+              <span data-hf-id="hf-b34r" class="f8-pill" id="f8-pill-2">Officer Operations Desk</span>
+            </div>
+
+            <div data-hf-id="hf-srto" class="f8-url-card" id="f8-cta">
+              <span data-hf-id="hf-5dsh" class="f8-url-lbl">Explore the Live Web Almanac</span>
+              <span data-hf-id="hf-nxdg" class="f8-url">ez1z.github.io/clubin</span>
+            </div>
+          </div>
+
+          <div data-hf-id="hf-0jm8" class="f8-footer" id="f8-footer">
+            SDG 4: QUALITY EDUCATION &nbsp;·&nbsp; SDG 11: SUSTAINABLE COMMUNITIES
+          </div>
+        </div>
+      </div>
+
+      <script>
+        const tl = gsap.timeline({ paused: true });
+
+        // Warm gold sun-bloom breathes gently across the full 6s end-card
+        tl.fromTo("#f8-bg-orb", { scale: 0.96 }, { scale: 1.08, duration: 6, ease: "sine.inOut" }, 0);
+        tl.fromTo("#f8-border", { scale: 1.03, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.8, ease: "power3.out" }, 0.05);
+
+        // Lockup assembly
+        tl.fromTo("#f8-kicker", { y: -18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power2.out" }, 0.15);
+        tl.fromTo("#f8-crest", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.65, ease: "power3.out" }, 0.3);
+        tl.fromTo("#f8-wordmark", { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 0.6);
+        tl.fromTo("#f8-tagline", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power2.out" }, 0.95);
+
+        tl.fromTo("#f8-pill-1", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "power3.out" }, 1.35);
+        tl.fromTo("#f8-pill-2", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "power3.out" }, 1.52);
+
+        tl.fromTo("#f8-cta", { y: 40, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.65, ease: "power3.out" }, 1.85);
+        tl.fromTo("#f8-footer", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 2.35);
+
+        // Gentle URL invitation emphasis while holding the calm brand cover
+        tl.to("#f8-cta", { scale: 1.02, duration: 1.2, yoyo: true, repeat: 1, ease: "sine.inOut" }, 3.1);
+
+        window.__timelines["08-outro"] = tl;
+      </script>
+    </template>
+  </body>
+</html>
