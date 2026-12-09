@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   java:
     runs-on: ubuntu-latest
@@ -24,6 +27,10 @@ jobs:
         run: bash build.sh
 
       - name: Run CLI smoke tests
+        env:
+          ILMU_API_KEY: ${{ secrets.ILMU_API_KEY }}
+          AI_ENDPOINT: ${{ secrets.AI_ENDPOINT }}
+          AI_MODEL: ${{ secrets.AI_MODEL }}
         run: bash scripts/smoke-test.sh
 
   web:

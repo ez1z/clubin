@@ -113,6 +113,8 @@ Every AI request in ClubHub passes through `ai.AIHelper` and its
    ```
 3. Run `ClubHubApp`, choose `1` to log in as `student` (option `7` in portal) or `admin` (option `7` in desk).
 
+**GitHub Actions CI Secret (Optional):** In GitHub, go to **Settings → Secrets and variables → Actions → New repository secret** and add `ILMU_API_KEY` (plus optional `AI_ENDPOINT` / `AI_MODEL`). When `config.txt` is absent in CI, `AIHelper` reads these environment variables automatically; if no secret is set, CI still passes by verifying the offline fallback.
+
 > **Security & Offline Fallback:** `config.txt` is listed in `.gitignore` and is
 > never committed to GitHub. When `config.txt` is missing, the key is invalid, or
 > there is no internet connection, `AIHelper` throws `AIServiceException`. The

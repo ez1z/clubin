@@ -17,7 +17,9 @@ import java.net.UnknownHostException;
  *
  * Every AI request in the application passes through {@link #ask(String)}.
  * Configuration is loaded from {@code config.txt} in the working directory
- * (kept out of source code and GitHub via .gitignore):
+ * (kept out of source code and GitHub via .gitignore), with automatic fallback
+ * to environment variables ({@code ILMU_API_KEY}, {@code AI_ENDPOINT},
+ * {@code AI_MODEL}) for CI runners such as GitHub Actions Secrets:
  *
  *   ILMU_API_KEY=your-real-api-key
  *   AI_ENDPOINT=https://api.ilmu.ai/anthropic/v1/messages   (optional)
@@ -37,31 +39,37 @@ public class AIHelper {
     private final String model;
 
     /**
-     * Loads the API key and optional endpoint/model settings from config.txt.
+     * Loads the API key and optional endpoint/model settings from config.txt,
+     * falling back to environment variables (ILMU_API_KEY, AI_ENDPOINT, AI_MODEL)
+     * when running in CI environments such as GitHub Actions.
      *
-     * @throws AIServiceException when config.txt is missing, unreadable, or has no valid key
+     * @throws AIServiceException when neither config.txt nor ILMU_API_KEY provides a valid key
      */
     public AIHelper() throws AIServiceException {
         File file = new File(CONFIG_FILE);
-        if (!file.exists()) {
-            throw new AIServiceException("config.txt not found (copy config.example.txt to config.txt)");
-        }
-        String[] lines;
-        try {
-            lines = readAllLines(file);
-        } catch (IOException e) {
-            throw new AIServiceException("could not read config.txt: " + e.getMessage());
+        String[] lines = new String[0];
+        boolean hasConfigFile = file.exists();
+        if (hasConfigFile) {
+            try {
+                lines = readAllLines(file);
+            } catch (IOException e) {
+                throw new AIServiceException("could not read config.txt: " + e.getMessage());
+            }
         }
 
-        String foundKey = readConfigValue(lines, "ILMU_API_KEY");
-        if (foundKey == null || foundKey.isEmpty()
-                || foundKey.toLowerCase().contains("paste-your-key")
-                || foundKey.toLowerCase().contains("your-api-key")) {
+        String configKey = readConfigValue(lines, "ILMU_API_KEY");
+        String envKey = readEnvValue("ILMU_API_KEY");
+        String foundKey = !isPlaceholderOrEmpty(configKey) ? configKey : envKey;
+        if (isPlaceholderOrEmpty(foundKey)) {
+            if (!hasConfigFile) {
+                throw new AIServiceException(
+                        "config.txt not found (copy config.example.txt to config.txt or set ILMU_API_KEY)");
+            }
             throw new AIServiceException("ILMU_API_KEY is missing or still using placeholder in config.txt");
         }
 
-        String customEndpoint = readConfigValue(lines, "AI_ENDPOINT");
-        String customModel = readConfigValue(lines, "AI_MODEL");
+        String customEndpoint = firstNonEmpty(readConfigValue(lines, "AI_ENDPOINT"), readEnvValue("AI_ENDPOINT"));
+        String customModel = firstNonEmpty(readConfigValue(lines, "AI_MODEL"), readEnvValue("AI_MODEL"));
 
         this.apiKey = foundKey;
         this.endpoint = (customEndpoint != null && !customEndpoint.isEmpty())
@@ -100,6 +108,36 @@ public class AIHelper {
             }
         }
         return null;
+    }
+
+    /** Reads and trims an environment variable, stripping optional surrounding quotes. */
+    private static String readEnvValue(String keyName) {
+        String value = System.getenv(keyName);
+        if (value == null) {
+            return null;
+        }
+        value = value.trim();
+        if (value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"")) {
+            value = value.substring(1, value.length() - 1).trim();
+        }
+        return value.isEmpty() ? null : value;
+    }
+
+    /** Returns primary when non-empty, otherwise fallback. */
+    private static String firstNonEmpty(String primary, String fallback) {
+        if (primary != null && !primary.isEmpty()) {
+            return primary;
+        }
+        return fallback;
+    }
+
+    /** Checks whether a key value is blank or still holds a template placeholder. */
+    private static boolean isPlaceholderOrEmpty(String key) {
+        if (key == null || key.isEmpty()) {
+            return true;
+        }
+        String lower = key.toLowerCase();
+        return lower.contains("paste-your-key") || lower.contains("your-api-key");
     }
 
     /** Two-pass line reader returning a plain String array (no collections). */

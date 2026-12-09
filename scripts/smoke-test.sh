@@ -49,4 +49,41 @@ if ! printf '%s' "$LOGIN_OUT" | grep -q 'Welcome, student'; then
   exit 1
 fi
 
+OFFLINE_AI_OUT="$(printf '1\nstudent\n1234\n7\ncoding and sustainability\n0\n0\n' | env ILMU_API_KEY='' java -cp "$REPO/build" app.ClubHubApp)"
+if ! printf '%s' "$OFFLINE_AI_OUT" | grep -q 'AI service unavailable:'; then
+  echo "FAIL: expected offline fallback notice when config.txt and ILMU_API_KEY are absent"
+  printf '%s\n' "$OFFLINE_AI_OUT"
+  exit 1
+fi
+if ! printf '%s' "$OFFLINE_AI_OUT" | grep -q 'Advisor:'; then
+  echo "FAIL: AI advisor did not print recommendation output"
+  printf '%s\n' "$OFFLINE_AI_OUT"
+  exit 1
+fi
+if [ ! -f data/ai_log.txt ] || ! grep -q 'feature=student-advisor' data/ai_log.txt; then
+  echo "FAIL: AI advisor interaction was not logged to data/ai_log.txt"
+  exit 1
+fi
+
+if [ -n "${ILMU_API_KEY:-}" ]; then
+  LIVE_AI_OUT="$(printf '1\nstudent\n1234\n7\ncoding and hackathons\n0\n0\n' | java -cp "$REPO/build" app.ClubHubApp)"
+  if ! printf '%s' "$LIVE_AI_OUT" | grep -q 'Contacting AI advisor...'; then
+    echo "FAIL: AIHelper did not pick up ILMU_API_KEY from environment"
+    printf '%s\n' "$LIVE_AI_OUT"
+    exit 1
+  fi
+  if ! printf '%s' "$LIVE_AI_OUT" | grep -q 'Advisor:'; then
+    echo "FAIL: AI advisor output missing with ILMU_API_KEY set"
+    printf '%s\n' "$LIVE_AI_OUT"
+    exit 1
+  fi
+  if printf '%s' "$LIVE_AI_OUT" | grep -q 'AI service unavailable:'; then
+    echo "INFO: ILMU_API_KEY loaded; endpoint returned fallback in runner environment."
+  else
+    echo "INFO: Live ILMU API reply verified."
+  fi
+else
+  echo "INFO: ILMU_API_KEY not set; skipped live ILMU check (offline fallback verified)."
+fi
+
 echo "Smoke tests passed."
